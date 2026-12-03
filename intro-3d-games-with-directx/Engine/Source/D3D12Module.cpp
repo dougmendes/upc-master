@@ -338,6 +338,7 @@ void D3D12Module::resize()
 	windowHeight = height;
 
 	createRenderTargetViews();
+	createDepthStencilBuffer();
 }
 
 bool D3D12Module::init()
@@ -373,6 +374,10 @@ bool D3D12Module::init()
 	}
 	if (!createRenderTargets()) {
 		LOG("Failed to create render targets.");
+		return false;
+	}
+	if (!createDepthStencilHeap()) {
+		LOG("Failed to create depth stencil.");
 		return false;
 	}
 	if (!createCommandObjects()) {
@@ -413,11 +418,53 @@ bool D3D12Module::cleanUp()
 	{
 		backBuffers[i].Reset();
 	}
+	depthStencilBuffer.Reset();
+	dsvHeap.Reset();
 	rtvHeap.Reset();
 	swapChain.Reset();
 	commandQueue.Reset();
 	device.Reset();
 	adapter.Reset();
 	factory.Reset();
+	return true;
+}
+
+bool D3D12Module::createDepthStencilHeap()
+{
+	D3D12_DESCRIPTOR_HEAP_DESC heapDesc = {};
+	heapDesc.NumDescriptors = 1;
+	heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+	heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+
+	HRESULT hr = device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&dsvHeap));
+	if (FAILED(hr))
+	{
+		LOG("Failed to create DSV descriptor heap: 0x%08X", hr);
+		return false;
+	}
+	return createDepthStencilBuffer();
+}
+
+bool D3D12Module::createDepthStencilBuffer()
+{
+	CD3DX12_HEAP_PROPERTIES heapProperties(D3D12_HEAP_TYPE_DEFAULT);
+	CD3DX12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Tex2D(
+		DXGI_FORMAT_D32_FLOAT, windowWidth, windowHeight, 1, 1, 1, 0, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL);
+
+	D3D12_CLEAR_VALUE clearValue = {};
+	clearValue.Format = DXGI_FORMAT_D32_FLOAT;
+	clearValue.DepthStencil.Depth = 1.0f;
+	clearValue.DepthStencil.Stencil = 0;
+
+	HRESULT hr = device->CreateCommittedResource(
+		&heapProperties, D3D12_HEAP_FLAG_NONE, &desc,
+		D3D12_RESOURCE_STATE_DEPTH_WRITE, &clearValue, IID_PPV_ARGS(&depthStencilBuffer));
+	if (FAILED(hr))
+	{
+		LOG("Failed to create depth stencil buffer: 0x%08X", hr);
+		return false;
+	}
+
+	device->CreateDepthStencilView(depthStencilBuffer.Get(), nullptr, dsvHeap->GetCPUDescriptorHandleForHeapStart());
 	return true;
 }

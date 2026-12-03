@@ -20,6 +20,7 @@ public:
 	ID3D12CommandAllocator* getCommandAllocator() const { return commandAllocators[frameIndex].Get(); }
 	ID3D12Resource* getBackBuffer() const { return backBuffers[frameIndex].Get(); }
 	D3D12_CPU_DESCRIPTOR_HANDLE getRenderTargetDescriptor() const;
+	D3D12_CPU_DESCRIPTOR_HANDLE getDepthStencilDescriptor() const { return dsvHeap->GetCPUDescriptorHandleForHeapStart(); }
 	UINT getWindowWidth() const { return windowWidth; }
 	UINT getWindowHeight() const { return windowHeight; }
 
@@ -34,6 +35,8 @@ private:
 	bool createFence();
 	bool waitForFence(UINT64 value);
 	bool createRenderTargetViews();
+	bool createDepthStencilHeap();
+	bool createDepthStencilBuffer();
 
 	HWND hwnd = nullptr;
 	UINT rtvDescriptorSize = 0;
@@ -50,6 +53,8 @@ private:
 	ComPtr<ID3D12CommandQueue> commandQueue;
 	ComPtr<IDXGISwapChain3> swapChain;
 	ComPtr<ID3D12DescriptorHeap> rtvHeap;
+	ComPtr<ID3D12DescriptorHeap> dsvHeap;
+	ComPtr<ID3D12Resource> depthStencilBuffer;
 	ComPtr<ID3D12Resource> backBuffers[FRAMES_IN_FLIGHT];
 	ComPtr<ID3D12CommandAllocator> commandAllocators[FRAMES_IN_FLIGHT];
 	ComPtr<ID3D12GraphicsCommandList> commandList;

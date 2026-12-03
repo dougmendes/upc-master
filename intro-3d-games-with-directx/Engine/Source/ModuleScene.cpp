@@ -38,10 +38,12 @@ void ModuleScene::render()
 	commandList->ResourceBarrier(1, &toRenderTarget);
 
 	const D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d12->getRenderTargetDescriptor();
-	commandList->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
+	const D3D12_CPU_DESCRIPTOR_HANDLE dsv = d3d12->getDepthStencilDescriptor();
+	commandList->OMSetRenderTargets(1, &rtv, FALSE, &dsv);
 
 	const float clearColor[] = { 0.1f, 0.2f, 0.4f, 1.0f };
 	commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
+	commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 	const UINT width = d3d12->getWindowWidth();
 	const UINT height = d3d12->getWindowHeight();
@@ -148,6 +150,8 @@ bool ModuleScene::createPipelineState()
 	psoDesc.SampleMask = UINT_MAX;
 	psoDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
 	psoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
+	psoDesc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
+	psoDesc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
 
 	HRESULT hr = app->getD3D12()->getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pipelineState));
 	if (FAILED(hr))
