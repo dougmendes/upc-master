@@ -1,0 +1,8 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build outputs
+**/build/
+**/3rdParty/DirectXTex/Bin/
