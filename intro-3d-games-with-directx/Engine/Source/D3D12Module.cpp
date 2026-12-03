@@ -327,6 +327,14 @@ void D3D12Module::postRender()
 		LOG("Failed to signal fence: 0x%08X", hr);
 	}
 }
+
+
+D3D12_CPU_DESCRIPTOR_HANDLE D3D12Module::getRenderTargetDescriptor() const
+{
+	return CD3DX12_CPU_DESCRIPTOR_HANDLE(
+		rtvHeap->GetCPUDescriptorHandleForHeapStart(), frameIndex, rtvDescriptorSize);
+}
+
 void D3D12Module::resize()
 {
 	if (!swapChain)
@@ -364,6 +372,9 @@ void D3D12Module::resize()
 		return;
 	}
 
+	windowWidth = width;
+	windowHeight = height;
+
 	createRenderTargetViews();
 }
 
@@ -372,9 +383,9 @@ bool D3D12Module::init()
 	LOG("D3D12Module::init()");
 	RECT rect = {};
 	GetClientRect(hwnd, &rect);
-	UINT width = rect.right - rect.left;
-	UINT height = rect.bottom - rect.top;
-	LOG("Window size: %dx%d", width, height);
+	windowWidth = rect.right - rect.left;
+	windowHeight = rect.bottom - rect.top;
+	LOG("Window size: %ux%u", windowWidth, windowHeight);
 
 	EnableDebugLayer();
 
@@ -394,7 +405,7 @@ bool D3D12Module::init()
 		LOG("Failed to create D3D12 command queue.");
 		return false;
 	}
-	if (!createSwapChain(width, height)) {
+	if (!createSwapChain(windowWidth, windowHeight)) {
 		LOG("Failed to create swap chain.");
 		return false;
 	}
