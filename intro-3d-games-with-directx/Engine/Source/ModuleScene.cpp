@@ -4,6 +4,7 @@
 #include "D3D12Module.h"
 #include "ModuleResources.h"
 #include "ReadData.h"
+#include "DebugDrawPass.h"
 
 namespace
 {
@@ -13,8 +14,14 @@ namespace
 	};
 }
 
+ModuleScene::ModuleScene() = default;
+ModuleScene::~ModuleScene() = default;
+
 bool ModuleScene::init()
 {
+	D3D12Module* d3d12 = app->getD3D12();
+	debugDraw = std::make_unique<DebugDrawPass>(d3d12->getDevice(), d3d12->getCommandQueue());
+
 	return createVertexBuffer() && createRootSignature() && createPipelineState();
 }
 
@@ -52,16 +59,21 @@ void ModuleScene::render()
 	commandList->RSSetViewports(1, &viewport);
 	commandList->RSSetScissorRects(1, &scissor);
 
-	commandList->SetGraphicsRootSignature(rootSignature.Get());
-	const Matrix model = Matrix::Identity;
-	const Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
 	const float aspect = static_cast<float>(width) / static_cast<float>(height);
+	const Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
 	const Matrix proj = Matrix::CreatePerspectiveFieldOfView(XM_PIDIV4, aspect, 0.1f, 1000.0f);
+	const Matrix model = Matrix::Identity;
 	const Matrix mvp = (model * view * proj).Transpose();
+
+	commandList->SetGraphicsRootSignature(rootSignature.Get());
 	commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 	commandList->DrawInstanced(3, 1, 0, 0);
+
+	dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
+	dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
+	debugDraw->record(commandList, width, height, view, proj);
 
 	CD3DX12_RESOURCE_BARRIER toPresent = CD3DX12_RESOURCE_BARRIER::Transition(
 		backBuffer,
