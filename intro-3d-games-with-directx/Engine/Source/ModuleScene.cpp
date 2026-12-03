@@ -22,7 +22,7 @@ bool ModuleScene::init()
 	D3D12Module* d3d12 = app->getD3D12();
 	debugDraw = std::make_unique<DebugDrawPass>(d3d12->getDevice(), d3d12->getCommandQueue());
 
-	return createVertexBuffer() && createRootSignature() && createPipelineState();
+	return createVertexBuffer() && createTexture() && createRootSignature() && createPipelineState();
 }
 
 void ModuleScene::render()
@@ -171,5 +171,17 @@ bool ModuleScene::createPipelineState()
 		LOG("Failed to create pipeline state: 0x%08X", hr);
 		return false;
 	}
+	return true;
+}
+bool ModuleScene::createTexture()
+{
+	texture = app->getResources()->createTextureFromFile(L"Assets/texture.jpg");
+	if (!texture)
+	{
+		return false;
+	}
+
+	const D3D12_RESOURCE_DESC desc = texture->GetDesc();
+	LOG("Texture loaded: %llux%u, %u mip levels", desc.Width, desc.Height, desc.MipLevels);
 	return true;
 }

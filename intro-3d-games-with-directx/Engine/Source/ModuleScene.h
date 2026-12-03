@@ -16,11 +16,13 @@ private:
 	bool createVertexBuffer();
 	bool createRootSignature();
 	bool createPipelineState();
+	bool createTexture();
 
 	ComPtr<ID3D12Resource> vertexBuffer;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView = {};
 	ComPtr<ID3D12RootSignature> rootSignature;
 	ComPtr<ID3D12PipelineState> pipelineState;
+	ComPtr<ID3D12Resource> texture;
 
 	std::unique_ptr<DebugDrawPass> debugDraw;
 };
