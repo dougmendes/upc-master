@@ -5,6 +5,7 @@
 #include "ModuleResources.h"
 #include "ReadData.h"
 #include "DebugDrawPass.h"
+#include "ModuleShaderDescriptors.h"
 
 namespace
 {
@@ -181,7 +182,12 @@ bool ModuleScene::createTexture()
 		return false;
 	}
 
-	const D3D12_RESOURCE_DESC desc = texture->GetDesc();
-	LOG("Texture loaded: %llux%u, %u mip levels", desc.Width, desc.Height, desc.MipLevels);
+	textureSRV = app->getShaderDescriptors()->createSRV(texture.Get());
+	if (textureSRV == ModuleShaderDescriptors::INVALID_INDEX)
+	{
+		return false;
+	}
+
+	LOG("Texture SRV created at descriptor %u", textureSRV);
 	return true;
 }

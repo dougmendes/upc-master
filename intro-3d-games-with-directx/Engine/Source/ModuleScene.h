@@ -8,6 +8,7 @@ class ModuleScene : public Module
 public:
 	ModuleScene();
 	~ModuleScene() override;
+	UINT textureSRV = 0;
 
 	bool init() override;
 	void render() override;
