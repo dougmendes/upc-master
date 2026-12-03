@@ -51,6 +51,12 @@ void ModuleScene::render()
 	commandList->RSSetScissorRects(1, &scissor);
 
 	commandList->SetGraphicsRootSignature(rootSignature.Get());
+	const Matrix model = Matrix::Identity;
+	const Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
+	const float aspect = static_cast<float>(width) / static_cast<float>(height);
+	const Matrix proj = Matrix::CreatePerspectiveFieldOfView(XM_PIDIV4, aspect, 0.1f, 1000.0f);
+	const Matrix mvp = (model * view * proj).Transpose();
+	commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 	commandList->DrawInstanced(3, 1, 0, 0);
@@ -96,8 +102,11 @@ bool ModuleScene::createVertexBuffer()
 
 bool ModuleScene::createRootSignature()
 {
+	CD3DX12_ROOT_PARAMETER rootParameter;
+	rootParameter.InitAsConstants(sizeof(Matrix) / sizeof(UINT32), 0);
+
 	CD3DX12_ROOT_SIGNATURE_DESC rootSignatureDesc;
-	rootSignatureDesc.Init(0, nullptr, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+	rootSignatureDesc.Init(1, &rootParameter, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
 	ComPtr<ID3DBlob> blob;
 	ComPtr<ID3DBlob> errorBlob;
