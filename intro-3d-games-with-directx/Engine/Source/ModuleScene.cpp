@@ -2,6 +2,21 @@
 #include "ModuleScene.h"
 #include "Application.h"
 #include "D3D12Module.h"
+#include "ModuleResources.h"
+#include "ReadData.h"
+
+namespace
+{
+	struct Vertex
+	{
+		float x, y, z;
+	};
+}
+
+bool ModuleScene::init()
+{
+	return createVertexBuffer() && createRootSignature() && createPipelineState();
+}
 
 void ModuleScene::render()
 {
@@ -9,7 +24,7 @@ void ModuleScene::render()
 	ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
 	ID3D12Resource* backBuffer = d3d12->getBackBuffer();
 
-	HRESULT hr = commandList->Reset(d3d12->getCommandAllocator(), nullptr);
+	HRESULT hr = commandList->Reset(d3d12->getCommandAllocator(), pipelineState.Get());
 	if (FAILED(hr))
 	{
 		LOG("Failed to reset command list: 0x%08X", hr);
@@ -22,8 +37,23 @@ void ModuleScene::render()
 		D3D12_RESOURCE_STATE_RENDER_TARGET);
 	commandList->ResourceBarrier(1, &toRenderTarget);
 
+	const D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d12->getRenderTargetDescriptor();
+	commandList->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
+
 	const float clearColor[] = { 0.1f, 0.2f, 0.4f, 1.0f };
-	commandList->ClearRenderTargetView(d3d12->getRenderTargetDescriptor(), clearColor, 0, nullptr);
+	commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
+
+	const UINT width = d3d12->getWindowWidth();
+	const UINT height = d3d12->getWindowHeight();
+	const CD3DX12_VIEWPORT viewport(0.0f, 0.0f, static_cast<float>(width), static_cast<float>(height));
+	const CD3DX12_RECT scissor(0, 0, static_cast<LONG>(width), static_cast<LONG>(height));
+	commandList->RSSetViewports(1, &viewport);
+	commandList->RSSetScissorRects(1, &scissor);
+
+	commandList->SetGraphicsRootSignature(rootSignature.Get());
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
+	commandList->DrawInstanced(3, 1, 0, 0);
 
 	CD3DX12_RESOURCE_BARRIER toPresent = CD3DX12_RESOURCE_BARRIER::Transition(
 		backBuffer,
@@ -40,4 +70,81 @@ void ModuleScene::render()
 
 	ID3D12CommandList* lists[] = { commandList };
 	d3d12->getCommandQueue()->ExecuteCommandLists(_countof(lists), lists);
+}
+
+bool ModuleScene::createVertexBuffer()
+{
+	const Vertex vertices[] =
+	{
+		{ -1.0f, -1.0f, 0.0f },
+		{ 0.0f,  1.0f, 0.0f },
+		{ 1.0f, -1.0f, 0.0f }
+	};
+
+	vertexBuffer = app->getResources()->createDefaultBuffer(vertices, sizeof(vertices));
+	if (!vertexBuffer)
+	{
+		LOG("Failed to create triangle vertex buffer.");
+		return false;
+	}
+
+	vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
+	vertexBufferView.SizeInBytes = sizeof(vertices);
+	vertexBufferView.StrideInBytes = sizeof(Vertex);
+	return true;
+}
+
+bool ModuleScene::createRootSignature()
+{
+	CD3DX12_ROOT_SIGNATURE_DESC rootSignatureDesc;
+	rootSignatureDesc.Init(0, nullptr, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+
+	ComPtr<ID3DBlob> blob;
+	ComPtr<ID3DBlob> errorBlob;
+	HRESULT hr = D3D12SerializeRootSignature(&rootSignatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, &blob, &errorBlob);
+	if (FAILED(hr))
+	{
+		LOG("Failed to serialize root signature: %s", errorBlob ? static_cast<const char*>(errorBlob->GetBufferPointer()) : "unknown error");
+		return false;
+	}
+
+	hr = app->getD3D12()->getDevice()->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
+	if (FAILED(hr))
+	{
+		LOG("Failed to create root signature: 0x%08X", hr);
+		return false;
+	}
+	return true;
+}
+
+bool ModuleScene::createPipelineState()
+{
+	const D3D12_INPUT_ELEMENT_DESC inputLayout[] =
+	{
+		{ "MY_POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
+	};
+
+	const std::vector<uint8_t> vertexShader = DX::ReadData(L"SceneVS.cso");
+	const std::vector<uint8_t> pixelShader = DX::ReadData(L"ScenePS.cso");
+
+	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
+	psoDesc.pRootSignature = rootSignature.Get();
+	psoDesc.VS = { vertexShader.data(), vertexShader.size() };
+	psoDesc.PS = { pixelShader.data(), pixelShader.size() };
+	psoDesc.InputLayout = { inputLayout, _countof(inputLayout) };
+	psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+	psoDesc.NumRenderTargets = 1;
+	psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
+	psoDesc.SampleDesc = { 1, 0 };
+	psoDesc.SampleMask = UINT_MAX;
+	psoDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
+	psoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
+
+	HRESULT hr = app->getD3D12()->getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pipelineState));
+	if (FAILED(hr))
+	{
+		LOG("Failed to create pipeline state: 0x%08X", hr);
+		return false;
+	}
+	return true;
 }
