@@ -11,7 +11,6 @@ public:
 	virtual bool init() override;
 	virtual bool cleanUp() override;
 	void preRender() override;
-	void render() override;
 	void postRender() override;
 	void resize();
 

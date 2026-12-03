@@ -274,44 +274,6 @@ void D3D12Module::preRender()
 	}
 }
 
-void D3D12Module::render()
-{
-	HRESULT hr = commandList->Reset(commandAllocators[frameIndex].Get(), nullptr);
-	if (FAILED(hr))
-	{
-		LOG("Failed to reset command list: 0x%08X", hr);
-		return;
-	}
-
-	CD3DX12_RESOURCE_BARRIER toRenderTarget = CD3DX12_RESOURCE_BARRIER::Transition(
-		backBuffers[frameIndex].Get(),
-		D3D12_RESOURCE_STATE_PRESENT,
-		D3D12_RESOURCE_STATE_RENDER_TARGET);
-	commandList->ResourceBarrier(1, &toRenderTarget);
-
-	CD3DX12_CPU_DESCRIPTOR_HANDLE rtv(
-		rtvHeap->GetCPUDescriptorHandleForHeapStart(), frameIndex, rtvDescriptorSize);
-
-	const float clearColor[] = { 0.1f, 0.2f, 0.4f, 1.0f };
-	commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
-
-	CD3DX12_RESOURCE_BARRIER toPresent = CD3DX12_RESOURCE_BARRIER::Transition(
-		backBuffers[frameIndex].Get(),
-		D3D12_RESOURCE_STATE_RENDER_TARGET,
-		D3D12_RESOURCE_STATE_PRESENT);
-	commandList->ResourceBarrier(1, &toPresent);
-
-	hr = commandList->Close();
-	if (FAILED(hr))
-	{
-		LOG("Failed to close command list: 0x%08X", hr);
-		return;
-	}
-
-	ID3D12CommandList* lists[] = { commandList.Get() };
-	commandQueue->ExecuteCommandLists(_countof(lists), lists);
-}
-
 void D3D12Module::postRender()
 {
 	HRESULT hr = swapChain->Present(1, 0);
