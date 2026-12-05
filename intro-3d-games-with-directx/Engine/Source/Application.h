@@ -12,6 +12,7 @@ class ModuleResources;
 class ModuleShaderDescriptors;
 class ModuleSampler;
 class ModuleScene;
+class ModuleCamera;
 
 class Application
 {
@@ -32,6 +33,7 @@ public:
     ModuleShaderDescriptors* getShaderDescriptors() const { return shaderDescriptors; }
     ModuleResources* getResources() const { return resources; }
     ModuleScene* getScene() const { return scene; }
+    ModuleCamera* getCamera() const { return camera; }
     bool                        isPaused() const { return paused; }
     bool                        setPaused(bool p) { paused = p; return paused; }
 
@@ -45,6 +47,7 @@ private:
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
     ModuleSampler* sampler = nullptr;
     ModuleScene* scene = nullptr;
+    ModuleCamera* camera = nullptr;
     uint64_t  lastMilis = 0;
     TickList  tickList = {};
     uint64_t  tickIndex = 0;

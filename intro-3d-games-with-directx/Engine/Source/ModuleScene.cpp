@@ -6,6 +6,7 @@
 #include "ReadData.h"
 #include "DebugDrawPass.h"
 #include "ModuleShaderDescriptors.h"
+#include "ModuleCamera.h"
 
 namespace
 {
@@ -34,9 +35,9 @@ void ModuleScene::render()
 
 	const UINT width = d3d12->getWindowWidth();
 	const UINT height = d3d12->getWindowHeight();
-	const float aspect = static_cast<float>(width) / static_cast<float>(height);
-	const Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
-	const Matrix proj = Matrix::CreatePerspectiveFieldOfView(XM_PIDIV4, aspect, 0.1f, 1000.0f);
+	const ModuleCamera* camera = app->getCamera();
+	const Matrix& view = camera->getView();
+	const Matrix& proj = camera->getProjection();
 	const Matrix model = Matrix::Identity;
 	const Matrix mvp = (model * view * proj).Transpose();
 
@@ -85,6 +86,10 @@ bool ModuleScene::createVertexBuffer()
 	}
 
 	vertexCount = _countof(vertices);
+	for (const Vertex& vertex : vertices)
+	{
+		boundingRadius = std::max(boundingRadius, vertex.position.Length());
+	}
 	vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
 	vertexBufferView.SizeInBytes = sizeof(vertices);
 	vertexBufferView.StrideInBytes = sizeof(Vertex);

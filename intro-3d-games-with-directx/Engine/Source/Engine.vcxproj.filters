@@ -25,6 +25,7 @@
     <ClCompile Include="ModuleShaderDescriptors.cpp" />
     <ClCompile Include="ModuleSampler.cpp" />
     <ClCompile Include="ModuleEditor.cpp" />
+    <ClCompile Include="ModuleCamera.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-1.89.8\backends\imgui_impl_win32.h" />
@@ -56,6 +57,7 @@
     <ClInclude Include="ModuleShaderDescriptors.h" />
     <ClInclude Include="ModuleSampler.h" />
     <ClInclude Include="ModuleEditor.h" />
+    <ClInclude Include="ModuleCamera.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />

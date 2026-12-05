@@ -7,6 +7,7 @@
 #include "ModuleShaderDescriptors.h"
 #include "ModuleSampler.h"
 #include "ModuleEditor.h"
+#include "ModuleCamera.h"
 
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
@@ -20,6 +21,8 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     modules.push_back(shaderDescriptors);
     sampler = new ModuleSampler();
     modules.push_back(sampler);
+    camera = new ModuleCamera();
+    modules.push_back(camera);
     scene = new ModuleScene();
     modules.push_back(scene);
     modules.push_back(new ModuleEditor((HWND)hWnd));

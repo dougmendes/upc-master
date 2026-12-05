@@ -18,6 +18,8 @@ public:
 	};
 
 	Settings& getSettings() { return settings; }
+	Vector3 getBoundingCenter() const { return Vector3::Zero; }
+	float getBoundingRadius() const { return boundingRadius; }
 
 	bool init() override;
 	void render() override;
@@ -30,6 +32,8 @@ private:
 
 	UINT vertexCount = 0;
 	UINT textureSRV = 0;
+
+	float boundingRadius = 0.0f;
 
 	Settings settings;
 
