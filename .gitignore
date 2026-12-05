@@ -2,10 +2,12 @@
 .vs/
 *.user
 *.suo
+*.aps
 
 # Build outputs
 **/build/
 **/3rdParty/DirectXTex/Bin/
+**/3rdParty/DirectXTex/Shaders/Compiled/*.pdb
 
 # ImGui layout (per-user)
 imgui.ini
