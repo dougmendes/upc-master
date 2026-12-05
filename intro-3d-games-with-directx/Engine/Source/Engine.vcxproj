@@ -109,7 +109,7 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
-      <AdditionalIncludeDirectories>.;3rdParty/WinPixEventRunTime/Include;3rdParty/ImGuizmo;3rdParty/DirectXTex;3rdParty/tinygltf;3rdParty/imgui-docking</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;3rdParty/WinPixEventRunTime/Include;3rdParty/ImGuizmo;3rdParty/DirectXTex;3rdParty/tinygltf;3rdParty/imgui-docking;3rdParty/DirectXTK;3rdParty/debug-draw</AdditionalIncludeDirectories>
       <PrecompiledHeaderFile>Globals.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -152,7 +152,7 @@
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
-      <AdditionalIncludeDirectories>.;3rdParty/WinPixEventRunTime/Include;3rdParty/ImGuizmo;3rdParty/DirectXTex;3rdParty/tinygltf;3rdParty/imgui-docking</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;3rdParty/WinPixEventRunTime/Include;3rdParty/ImGuizmo;3rdParty/DirectXTex;3rdParty/tinygltf;3rdParty/imgui-docking;3rdParty/DirectXTK;3rdParty/debug-draw</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeaderFile>Globals.h</PrecompiledHeaderFile>
     </ClCompile>
@@ -177,26 +177,26 @@
     <ClInclude Include="Application.h" />
     <ClInclude Include="D3D12Module.h" />
     <ClInclude Include="DebugDrawPass.h" />
-    <ClInclude Include="debug_draw.hpp" />
+    <ClInclude Include="3rdParty\debug-draw\debug_draw.hpp" />
     <ClInclude Include="Engine.h" />
     <ClInclude Include="framework.h" />
-    <ClInclude Include="GamePad.h" />
+    <ClInclude Include="3rdParty\DirectXTK\GamePad.h" />
     <ClInclude Include="Globals.h" />
     <ClInclude Include="ModuleCamera.h" />
     <ClInclude Include="ModuleEditor.h" />
     <ClInclude Include="ImGuiPass.h" />
-    <ClInclude Include="Keyboard.h" />
+    <ClInclude Include="3rdParty\DirectXTK\Keyboard.h" />
     <ClInclude Include="Module.h" />
     <ClInclude Include="ModuleInput.h" />
     <ClInclude Include="ModuleResources.h" />
     <ClInclude Include="ModuleSampler.h" />
     <ClInclude Include="ModuleScene.h" />
     <ClInclude Include="ModuleShaderDescriptors.h" />
-    <ClInclude Include="Mouse.h" />
-    <ClInclude Include="PlatformHelpers.h" />
-    <ClInclude Include="ReadData.h" />
+    <ClInclude Include="3rdParty\DirectXTK\Mouse.h" />
+    <ClInclude Include="3rdParty\DirectXTK\PlatformHelpers.h" />
+    <ClInclude Include="3rdParty\DirectXTK\ReadData.h" />
     <ClInclude Include="Resource.h" />
-    <ClInclude Include="SimpleMath.h" />
+    <ClInclude Include="3rdParty\DirectXTK\SimpleMath.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>
   <ItemGroup>
@@ -267,7 +267,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Engine.cpp" />
-    <ClCompile Include="GamePad.cpp">
+    <ClCompile Include="3rdParty\DirectXTK\GamePad.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
       </PrecompiledHeaderFile>
@@ -280,7 +280,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="ImGuiPass.cpp" />
-    <ClCompile Include="Keyboard.cpp" />
+    <ClCompile Include="3rdParty\DirectXTK\Keyboard.cpp" />
     <ClCompile Include="ModuleCamera.cpp" />
     <ClCompile Include="ModuleEditor.cpp" />
     <ClCompile Include="ModuleInput.cpp" />
@@ -288,8 +288,8 @@
     <ClCompile Include="ModuleSampler.cpp" />
     <ClCompile Include="ModuleScene.cpp" />
     <ClCompile Include="ModuleShaderDescriptors.cpp" />
-    <ClCompile Include="Mouse.cpp" />
-    <ClCompile Include="SimpleMath.cpp">
+    <ClCompile Include="3rdParty\DirectXTK\Mouse.cpp" />
+    <ClCompile Include="3rdParty\DirectXTK\SimpleMath.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -302,7 +302,7 @@
     <Image Include="small.ico" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="SimpleMath.inl" />
+    <None Include="3rdParty\DirectXTK\SimpleMath.inl" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="ScenePS.hlsl">
