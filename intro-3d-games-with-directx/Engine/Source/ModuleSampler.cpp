@@ -62,3 +62,15 @@ D3D12_GPU_DESCRIPTOR_HANDLE ModuleSampler::getGPUHandle(Type type) const
 {
 	return CD3DX12_GPU_DESCRIPTOR_HANDLE(heap->GetGPUDescriptorHandleForHeapStart(), static_cast<INT>(type), descriptorSize);
 }
+
+const char* ModuleSampler::getTypeName(Type type)
+{
+	switch (type)
+	{
+	case Type::LinearWrap:  return "Wrap + Bilinear";
+	case Type::LinearClamp: return "Clamp + Bilinear";
+	case Type::PointWrap:   return "Wrap + Point";
+	case Type::PointClamp:  return "Clamp + Point";
+	default:                return "Unknown";
+	}
+}

@@ -6,3 +6,6 @@
 # Build outputs
 **/build/
 **/3rdParty/DirectXTex/Bin/
+
+# ImGui layout (per-user)
+imgui.ini

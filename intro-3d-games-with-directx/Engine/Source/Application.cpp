@@ -6,6 +6,7 @@
 #include "ModuleResources.h"
 #include "ModuleShaderDescriptors.h"
 #include "ModuleSampler.h"
+#include "ModuleEditor.h"
 
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
@@ -17,9 +18,11 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     modules.push_back(resources);
     shaderDescriptors = new ModuleShaderDescriptors();
     modules.push_back(shaderDescriptors);
-    modules.push_back(new ModuleScene());
     sampler = new ModuleSampler();
     modules.push_back(sampler);
+    scene = new ModuleScene();
+    modules.push_back(scene);
+    modules.push_back(new ModuleEditor((HWND)hWnd));
 }
 
 Application::~Application()

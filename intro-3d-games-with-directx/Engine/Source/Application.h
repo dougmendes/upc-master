@@ -11,6 +11,7 @@ class D3D12Module;
 class ModuleResources;
 class ModuleShaderDescriptors;
 class ModuleSampler;
+class ModuleScene;
 
 class Application
 {
@@ -30,6 +31,7 @@ public:
     ModuleSampler* getSampler() const { return sampler; }
     ModuleShaderDescriptors* getShaderDescriptors() const { return shaderDescriptors; }
     ModuleResources* getResources() const { return resources; }
+    ModuleScene* getScene() const { return scene; }
     bool                        isPaused() const { return paused; }
     bool                        setPaused(bool p) { paused = p; return paused; }
 
@@ -42,6 +44,7 @@ private:
     ModuleResources* resources = nullptr;
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
     ModuleSampler* sampler = nullptr;
+    ModuleScene* scene = nullptr;
     uint64_t  lastMilis = 0;
     TickList  tickList = {};
     uint64_t  tickIndex = 0;

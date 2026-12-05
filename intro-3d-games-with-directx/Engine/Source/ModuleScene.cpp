@@ -49,13 +49,19 @@ void ModuleScene::render()
 	commandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
 	commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
 	commandList->SetGraphicsRootDescriptorTable(1, shaderDescriptors->getGPUHandle(textureSRV));
-	commandList->SetGraphicsRootDescriptorTable(2, sampler->getGPUHandle(samplerType));
+	commandList->SetGraphicsRootDescriptorTable(2, sampler->getGPUHandle(settings.samplerType));
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 	commandList->DrawInstanced(vertexCount, 1, 0, 0);
 
-	dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
-	dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
+	if (settings.showGrid)
+	{
+		dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
+	}
+	if (settings.showAxis)
+	{
+		dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
+	}
 	debugDraw->record(commandList, width, height, view, proj);
 }
 

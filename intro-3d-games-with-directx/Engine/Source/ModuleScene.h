@@ -10,6 +10,14 @@ public:
 	ModuleScene();
 	~ModuleScene() override;
 	
+	struct Settings
+	{
+		bool showGrid = true;
+		bool showAxis = true;
+		ModuleSampler::Type samplerType = ModuleSampler::Type::LinearWrap;
+	};
+
+	Settings& getSettings() { return settings; }
 
 	bool init() override;
 	void render() override;
@@ -22,7 +30,8 @@ private:
 
 	UINT vertexCount = 0;
 	UINT textureSRV = 0;
-	ModuleSampler::Type samplerType = ModuleSampler::Type::LinearWrap;
+
+	Settings settings;
 
 	ComPtr<ID3D12Resource> vertexBuffer;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView = {};
