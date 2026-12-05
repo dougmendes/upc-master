@@ -1,8 +1,8 @@
 #include "Globals.h"
-#include "ModuleCamera.h"
-#include "Application.h"
-#include "D3D12Module.h"
-#include "ModuleScene.h"
+#include "Scene/ModuleCamera.h"
+#include "Core/Application.h"
+#include "Render/D3D12Module.h"
+#include "Scene/ModuleScene.h"
 #include "Keyboard.h"
 #include "Mouse.h"
 

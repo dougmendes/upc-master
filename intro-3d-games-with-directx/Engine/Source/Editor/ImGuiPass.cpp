@@ -1,7 +1,7 @@
 #include "Globals.h"
-#include "ImGuiPass.h"
+#include "Editor/ImGuiPass.h"
 
-#include "Application.h"
+#include "Core/Application.h"
 
 #include "imgui.h"
 #include "backends/imgui_impl_win32.h"

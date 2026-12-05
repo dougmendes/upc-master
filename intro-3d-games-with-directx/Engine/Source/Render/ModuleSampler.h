@@ -1,5 +1,5 @@
 #pragma once
-#include "Module.h"
+#include "Core/Module.h"
 
 class ModuleSampler : public Module
 {

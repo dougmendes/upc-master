@@ -1,12 +1,12 @@
 #include "Globals.h"
-#include "ModuleScene.h"
-#include "Application.h"
-#include "D3D12Module.h"
-#include "ModuleResources.h"
+#include "Scene/ModuleScene.h"
+#include "Core/Application.h"
+#include "Render/D3D12Module.h"
+#include "Render/ModuleResources.h"
 #include "ReadData.h"
-#include "DebugDrawPass.h"
-#include "ModuleShaderDescriptors.h"
-#include "ModuleCamera.h"
+#include "Render/DebugDrawPass.h"
+#include "Render/ModuleShaderDescriptors.h"
+#include "Scene/ModuleCamera.h"
 
 namespace
 {

@@ -1,6 +1,6 @@
 #pragma once
-#include "Module.h"
-#include "ModuleSampler.h"
+#include "Core/Module.h"
+#include "Render/ModuleSampler.h"
 
 class DebugDrawPass;
 

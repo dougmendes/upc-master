@@ -1,7 +1,7 @@
 #include "Globals.h"
-#include "ModuleResources.h"
-#include "Application.h"
-#include "D3D12Module.h"
+#include "Render/ModuleResources.h"
+#include "Core/Application.h"
+#include "Render/D3D12Module.h"
 #include "DirectXTex.h"
 
 #include <filesystem>

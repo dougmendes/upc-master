@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Module.h"
+#include "Core/Module.h"
 
 namespace DirectX { class Keyboard; class Mouse; class GamePad;  }
 

@@ -1,13 +1,13 @@
 #include "Globals.h"
-#include "Application.h"
-#include "ModuleInput.h"
-#include "D3D12Module.h"
-#include "ModuleScene.h"
-#include "ModuleResources.h"
-#include "ModuleShaderDescriptors.h"
-#include "ModuleSampler.h"
-#include "ModuleEditor.h"
-#include "ModuleCamera.h"
+#include "Core/Application.h"
+#include "Platform/ModuleInput.h"
+#include "Render/D3D12Module.h"
+#include "Scene/ModuleScene.h"
+#include "Render/ModuleResources.h"
+#include "Render/ModuleShaderDescriptors.h"
+#include "Render/ModuleSampler.h"
+#include "Editor/ModuleEditor.h"
+#include "Scene/ModuleCamera.h"
 
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)

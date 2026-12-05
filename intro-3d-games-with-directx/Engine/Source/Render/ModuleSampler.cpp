@@ -1,7 +1,7 @@
 #include "Globals.h"
-#include "ModuleSampler.h"
-#include "Application.h"
-#include "D3D12Module.h"
+#include "Render/ModuleSampler.h"
+#include "Core/Application.h"
+#include "Render/D3D12Module.h"
 
 namespace
 {

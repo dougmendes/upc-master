@@ -1,5 +1,5 @@
 #include "Globals.h"
-#include "D3D12Module.h"
+#include "Render/D3D12Module.h"
 
 D3D12Module::D3D12Module(HWND hwnd) : hwnd(hwnd){}
 

@@ -1,7 +1,7 @@
 #define DEBUG_DRAW_IMPLEMENTATION
 
 #include "Globals.h"
-#include "DebugDrawPass.h"
+#include "Render/DebugDrawPass.h"
 
 #include "SimpleMath.h"
 

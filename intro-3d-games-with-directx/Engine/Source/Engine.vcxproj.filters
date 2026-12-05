@@ -9,23 +9,23 @@
     <ClCompile Include="3rdParty\imgui-docking\imgui_tables.cpp" />
     <ClCompile Include="3rdParty\imgui-docking\imgui_widgets.cpp" />
     <ClCompile Include="3rdParty\ImGuizmo\ImGuizmo.cpp" />
-    <ClCompile Include="Application.cpp" />
-    <ClCompile Include="D3D12Module.cpp" />
-    <ClCompile Include="DebugDrawPass.cpp" />
-    <ClCompile Include="Engine.cpp" />
+    <ClCompile Include="Core\Application.cpp" />
+    <ClCompile Include="Render\D3D12Module.cpp" />
+    <ClCompile Include="Render\DebugDrawPass.cpp" />
+    <ClCompile Include="Core\Engine.cpp" />
     <ClCompile Include="3rdParty\DirectXTK\GamePad.cpp" />
     <ClCompile Include="Globals.cpp" />
-    <ClCompile Include="ImGuiPass.cpp" />
+    <ClCompile Include="Editor\ImGuiPass.cpp" />
     <ClCompile Include="3rdParty\DirectXTK\Keyboard.cpp" />
-    <ClCompile Include="ModuleInput.cpp" />
+    <ClCompile Include="Platform\ModuleInput.cpp" />
     <ClCompile Include="3rdParty\DirectXTK\Mouse.cpp" />
     <ClCompile Include="3rdParty\DirectXTK\SimpleMath.cpp" />
-    <ClCompile Include="ModuleResources.cpp" />
-    <ClCompile Include="ModuleScene.cpp" />
-    <ClCompile Include="ModuleShaderDescriptors.cpp" />
-    <ClCompile Include="ModuleSampler.cpp" />
-    <ClCompile Include="ModuleEditor.cpp" />
-    <ClCompile Include="ModuleCamera.cpp" />
+    <ClCompile Include="Render\ModuleResources.cpp" />
+    <ClCompile Include="Scene\ModuleScene.cpp" />
+    <ClCompile Include="Render\ModuleShaderDescriptors.cpp" />
+    <ClCompile Include="Render\ModuleSampler.cpp" />
+    <ClCompile Include="Editor\ModuleEditor.cpp" />
+    <ClCompile Include="Scene\ModuleCamera.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-docking\backends\imgui_impl_dx12.h" />
@@ -33,30 +33,30 @@
     <ClInclude Include="3rdParty\imgui-docking\imgui.h" />
     <ClInclude Include="3rdParty\imgui-docking\imgui_internal.h" />
     <ClInclude Include="3rdParty\ImGuizmo\ImGuizmo.h" />
-    <ClInclude Include="Application.h" />
-    <ClInclude Include="D3D12Module.h" />
-    <ClInclude Include="DebugDrawPass.h" />
+    <ClInclude Include="Core\Application.h" />
+    <ClInclude Include="Render\D3D12Module.h" />
+    <ClInclude Include="Render\DebugDrawPass.h" />
     <ClInclude Include="3rdParty\debug-draw\debug_draw.hpp" />
-    <ClInclude Include="Engine.h" />
-    <ClInclude Include="framework.h" />
+    <ClInclude Include="Core\Engine.h" />
+    <ClInclude Include="Core\framework.h" />
     <ClInclude Include="3rdParty\DirectXTK\GamePad.h" />
     <ClInclude Include="Globals.h" />
-    <ClInclude Include="ImGuiPass.h" />
+    <ClInclude Include="Editor\ImGuiPass.h" />
     <ClInclude Include="3rdParty\DirectXTK\Keyboard.h" />
-    <ClInclude Include="Module.h" />
-    <ClInclude Include="ModuleInput.h" />
+    <ClInclude Include="Core\Module.h" />
+    <ClInclude Include="Platform\ModuleInput.h" />
     <ClInclude Include="3rdParty\DirectXTK\Mouse.h" />
     <ClInclude Include="3rdParty\DirectXTK\PlatformHelpers.h" />
     <ClInclude Include="3rdParty\DirectXTK\ReadData.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="3rdParty\DirectXTK\SimpleMath.h" />
     <ClInclude Include="targetver.h" />
-    <ClInclude Include="ModuleResources.h" />
-    <ClInclude Include="ModuleScene.h" />
-    <ClInclude Include="ModuleShaderDescriptors.h" />
-    <ClInclude Include="ModuleSampler.h" />
-    <ClInclude Include="ModuleEditor.h" />
-    <ClInclude Include="ModuleCamera.h" />
+    <ClInclude Include="Render\ModuleResources.h" />
+    <ClInclude Include="Scene\ModuleScene.h" />
+    <ClInclude Include="Render\ModuleShaderDescriptors.h" />
+    <ClInclude Include="Render\ModuleSampler.h" />
+    <ClInclude Include="Editor\ModuleEditor.h" />
+    <ClInclude Include="Scene\ModuleCamera.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />
@@ -69,7 +69,7 @@
     <None Include="3rdParty\DirectXTK\SimpleMath.inl" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="ScenePS.hlsl" />
-    <FxCompile Include="SceneVS.hlsl" />
+    <FxCompile Include="Shaders\ScenePS.hlsl" />
+    <FxCompile Include="Shaders\SceneVS.hlsl" />
   </ItemGroup>
 </Project>

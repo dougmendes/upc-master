@@ -1,11 +1,11 @@
 #include "Globals.h"
-#include "ModuleEditor.h"
-#include "Application.h"
-#include "D3D12Module.h"
-#include "ModuleShaderDescriptors.h"
-#include "ModuleSampler.h"
-#include "ModuleScene.h"
-#include "ImGuiPass.h"
+#include "Editor/ModuleEditor.h"
+#include "Core/Application.h"
+#include "Render/D3D12Module.h"
+#include "Render/ModuleShaderDescriptors.h"
+#include "Render/ModuleSampler.h"
+#include "Scene/ModuleScene.h"
+#include "Editor/ImGuiPass.h"
 
 ModuleEditor::ModuleEditor(HWND hwnd) : hwnd(hwnd) {}
 ModuleEditor::~ModuleEditor() = default;

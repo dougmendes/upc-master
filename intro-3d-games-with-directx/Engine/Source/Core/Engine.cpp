@@ -3,11 +3,11 @@
 
 #include "Globals.h"
 
-#include "framework.h"
-#include "Engine.h"
-#include "D3D12Module.h"
+#include "Core/framework.h"
+#include "Core/Engine.h"
+#include "Render/D3D12Module.h"
 
-#include "Application.h"
+#include "Core/Application.h"
 
 #include <shellapi.h>
 
