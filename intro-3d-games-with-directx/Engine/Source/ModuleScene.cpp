@@ -31,36 +31,9 @@ void ModuleScene::render()
 {
 	D3D12Module* d3d12 = app->getD3D12();
 	ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
-	ID3D12Resource* backBuffer = d3d12->getBackBuffer();
-
-	HRESULT hr = commandList->Reset(d3d12->getCommandAllocator(), pipelineState.Get());
-	if (FAILED(hr))
-	{
-		LOG("Failed to reset command list: 0x%08X", hr);
-		return;
-	}
-
-	CD3DX12_RESOURCE_BARRIER toRenderTarget = CD3DX12_RESOURCE_BARRIER::Transition(
-		backBuffer,
-		D3D12_RESOURCE_STATE_PRESENT,
-		D3D12_RESOURCE_STATE_RENDER_TARGET);
-	commandList->ResourceBarrier(1, &toRenderTarget);
-
-	const D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d12->getRenderTargetDescriptor();
-	const D3D12_CPU_DESCRIPTOR_HANDLE dsv = d3d12->getDepthStencilDescriptor();
-	commandList->OMSetRenderTargets(1, &rtv, FALSE, &dsv);
-
-	const float clearColor[] = { 0.1f, 0.2f, 0.4f, 1.0f };
-	commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
-	commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 	const UINT width = d3d12->getWindowWidth();
 	const UINT height = d3d12->getWindowHeight();
-	const CD3DX12_VIEWPORT viewport(0.0f, 0.0f, static_cast<float>(width), static_cast<float>(height));
-	const CD3DX12_RECT scissor(0, 0, static_cast<LONG>(width), static_cast<LONG>(height));
-	commandList->RSSetViewports(1, &viewport);
-	commandList->RSSetScissorRects(1, &scissor);
-
 	const float aspect = static_cast<float>(width) / static_cast<float>(height);
 	const Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
 	const Matrix proj = Matrix::CreatePerspectiveFieldOfView(XM_PIDIV4, aspect, 0.1f, 1000.0f);
@@ -71,6 +44,7 @@ void ModuleScene::render()
 	ModuleSampler* sampler = app->getSampler();
 	ID3D12DescriptorHeap* descriptorHeaps[] = { shaderDescriptors->getHeap(), sampler->getHeap() };
 
+	commandList->SetPipelineState(pipelineState.Get());
 	commandList->SetGraphicsRootSignature(rootSignature.Get());
 	commandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
 	commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
@@ -83,22 +57,6 @@ void ModuleScene::render()
 	dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
 	dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
 	debugDraw->record(commandList, width, height, view, proj);
-
-	CD3DX12_RESOURCE_BARRIER toPresent = CD3DX12_RESOURCE_BARRIER::Transition(
-		backBuffer,
-		D3D12_RESOURCE_STATE_RENDER_TARGET,
-		D3D12_RESOURCE_STATE_PRESENT);
-	commandList->ResourceBarrier(1, &toPresent);
-
-	hr = commandList->Close();
-	if (FAILED(hr))
-	{
-		LOG("Failed to close command list: 0x%08X", hr);
-		return;
-	}
-
-	ID3D12CommandList* lists[] = { commandList };
-	d3d12->getCommandQueue()->ExecuteCommandLists(_countof(lists), lists);
 }
 
 bool ModuleScene::createVertexBuffer()

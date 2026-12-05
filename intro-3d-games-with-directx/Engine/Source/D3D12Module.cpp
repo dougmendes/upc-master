@@ -272,20 +272,59 @@ void D3D12Module::preRender()
 		LOG("Failed to reset command allocator: 0x%08X", hr);
 		return;
 	}
+
+	hr = commandList->Reset(commandAllocators[frameIndex].Get(), nullptr);
+	if (FAILED(hr))
+	{
+		LOG("Failed to reset command list: 0x%08X", hr);
+		return;
+	}
+
+	CD3DX12_RESOURCE_BARRIER toRenderTarget = CD3DX12_RESOURCE_BARRIER::Transition(
+		backBuffers[frameIndex].Get(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+	commandList->ResourceBarrier(1, &toRenderTarget);
+
+	const D3D12_CPU_DESCRIPTOR_HANDLE rtv = getRenderTargetDescriptor();
+	const D3D12_CPU_DESCRIPTOR_HANDLE dsv = getDepthStencilDescriptor();
+	commandList->OMSetRenderTargets(1, &rtv, FALSE, &dsv);
+
+	const float clearColor[] = { 0.1f, 0.2f, 0.4f, 1.0f };
+	commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
+	commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+
+	const CD3DX12_VIEWPORT viewport(0.0f, 0.0f, static_cast<float>(windowWidth), static_cast<float>(windowHeight));
+	const CD3DX12_RECT scissor(0, 0, static_cast<LONG>(windowWidth), static_cast<LONG>(windowHeight));
+	commandList->RSSetViewports(1, &viewport);
+	commandList->RSSetScissorRects(1, &scissor);
 }
 
 void D3D12Module::postRender()
 {
-	HRESULT hr = swapChain->Present(1, 0);
+	CD3DX12_RESOURCE_BARRIER toPresent = CD3DX12_RESOURCE_BARRIER::Transition(
+		backBuffers[frameIndex].Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+	commandList->ResourceBarrier(1, &toPresent);
+
+	HRESULT hr = commandList->Close();
+	if (FAILED(hr))
+	{
+		LOG("Failed to close command list: 0x%08X", hr);
+		return;
+	}
+
+	ID3D12CommandList* lists[] = { commandList.Get() };
+	commandQueue->ExecuteCommandLists(_countof(lists), lists);
+
+	hr = swapChain->Present(1, 0);
 	if (FAILED(hr))
 	{
 		LOG("Failed to present swap chain: 0x%08X", hr);
 	}
 
-	fenceValues[frameIndex] = ++fenceValue; 
+	fenceValues[frameIndex] = ++fenceValue;
 
 	hr = commandQueue->Signal(fence.Get(), fenceValues[frameIndex]);
-	if (FAILED(hr)) {
+	if (FAILED(hr))
+	{
 		LOG("Failed to signal fence: 0x%08X", hr);
 	}
 }

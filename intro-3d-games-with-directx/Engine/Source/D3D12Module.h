@@ -17,8 +17,6 @@ public:
 	ID3D12Device4* getDevice() const { return device.Get(); }
 	ID3D12CommandQueue* getCommandQueue() const { return commandQueue.Get(); }
 	ID3D12GraphicsCommandList* getCommandList() const { return commandList.Get(); }
-	ID3D12CommandAllocator* getCommandAllocator() const { return commandAllocators[frameIndex].Get(); }
-	ID3D12Resource* getBackBuffer() const { return backBuffers[frameIndex].Get(); }
 	D3D12_CPU_DESCRIPTOR_HANDLE getRenderTargetDescriptor() const;
 	D3D12_CPU_DESCRIPTOR_HANDLE getDepthStencilDescriptor() const { return dsvHeap->GetCPUDescriptorHandleForHeapStart(); }
 	UINT getWindowWidth() const { return windowWidth; }
