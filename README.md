@@ -51,7 +51,7 @@ The engine is built from modules. `Application` owns every module, calls
 `init / update / preRender / render / postRender` on all of them in creation order, and
 calls `cleanUp` and deletes them in reverse order.
 
-![alt text](image-1.png)
+![alt text](diagram.png)
 
 ### Design decisions
 
