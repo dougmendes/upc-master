@@ -11,7 +11,8 @@ namespace
 {
 	struct Vertex
 	{
-		float x, y, z;
+		Vector3 position;
+		Vector2 uv;
 	};
 }
 
@@ -66,11 +67,16 @@ void ModuleScene::render()
 	const Matrix model = Matrix::Identity;
 	const Matrix mvp = (model * view * proj).Transpose();
 
+	ModuleShaderDescriptors* shaderDescriptors = app->getShaderDescriptors();
+	ID3D12DescriptorHeap* descriptorHeaps[] = { shaderDescriptors->getHeap() };
+
 	commandList->SetGraphicsRootSignature(rootSignature.Get());
+	commandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
 	commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
+	commandList->SetGraphicsRootDescriptorTable(1, shaderDescriptors->getGPUHandle(textureSRV));
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
-	commandList->DrawInstanced(3, 1, 0, 0);
+	commandList->DrawInstanced(vertexCount, 1, 0, 0);
 
 	dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
 	dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
@@ -97,18 +103,22 @@ bool ModuleScene::createVertexBuffer()
 {
 	const Vertex vertices[] =
 	{
-		{ -1.0f, -1.0f, 0.0f },
-		{ 0.0f,  1.0f, 0.0f },
-		{ 1.0f, -1.0f, 0.0f }
+		{ Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f,  1.2f) },
+		{ Vector3(-1.0f,  1.0f, 0.0f), Vector2(-0.2f, -0.2f) },
+		{ Vector3(1.0f,  1.0f, 0.0f), Vector2(1.2f, -0.2f) },
+		{ Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f,  1.2f) },
+		{ Vector3(1.0f,  1.0f, 0.0f), Vector2(1.2f, -0.2f) },
+		{ Vector3(1.0f, -1.0f, 0.0f), Vector2(1.2f,  1.2f) }
 	};
 
 	vertexBuffer = app->getResources()->createDefaultBuffer(vertices, sizeof(vertices));
 	if (!vertexBuffer)
 	{
-		LOG("Failed to create triangle vertex buffer.");
+		LOG("Failed to create quad vertex buffer.");
 		return false;
 	}
 
+	vertexCount = _countof(vertices);
 	vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
 	vertexBufferView.SizeInBytes = sizeof(vertices);
 	vertexBufferView.StrideInBytes = sizeof(Vertex);
@@ -117,11 +127,20 @@ bool ModuleScene::createVertexBuffer()
 
 bool ModuleScene::createRootSignature()
 {
-	CD3DX12_ROOT_PARAMETER rootParameter;
-	rootParameter.InitAsConstants(sizeof(Matrix) / sizeof(UINT32), 0);
+	CD3DX12_DESCRIPTOR_RANGE srvRange;
+	srvRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0);
+
+	CD3DX12_ROOT_PARAMETER rootParameters[2];
+	rootParameters[0].InitAsConstants(sizeof(Matrix) / sizeof(UINT32), 0, 0, D3D12_SHADER_VISIBILITY_VERTEX);
+	rootParameters[1].InitAsDescriptorTable(1, &srvRange, D3D12_SHADER_VISIBILITY_PIXEL);
+
+	CD3DX12_STATIC_SAMPLER_DESC sampler;
+	sampler.Init(0, D3D12_FILTER_MIN_MAG_MIP_LINEAR,
+		D3D12_TEXTURE_ADDRESS_MODE_WRAP, D3D12_TEXTURE_ADDRESS_MODE_WRAP, D3D12_TEXTURE_ADDRESS_MODE_WRAP);
 
 	CD3DX12_ROOT_SIGNATURE_DESC rootSignatureDesc;
-	rootSignatureDesc.Init(1, &rootParameter, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+	rootSignatureDesc.Init(_countof(rootParameters), rootParameters, 1, &sampler,
+		D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
 	ComPtr<ID3DBlob> blob;
 	ComPtr<ID3DBlob> errorBlob;
@@ -145,7 +164,8 @@ bool ModuleScene::createPipelineState()
 {
 	const D3D12_INPUT_ELEMENT_DESC inputLayout[] =
 	{
-		{ "MY_POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
 	};
 
 	const std::vector<uint8_t> vertexShader = DX::ReadData(L"SceneVS.cso");
