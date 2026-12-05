@@ -68,12 +68,14 @@ void ModuleScene::render()
 	const Matrix mvp = (model * view * proj).Transpose();
 
 	ModuleShaderDescriptors* shaderDescriptors = app->getShaderDescriptors();
-	ID3D12DescriptorHeap* descriptorHeaps[] = { shaderDescriptors->getHeap() };
+	ModuleSampler* sampler = app->getSampler();
+	ID3D12DescriptorHeap* descriptorHeaps[] = { shaderDescriptors->getHeap(), sampler->getHeap() };
 
 	commandList->SetGraphicsRootSignature(rootSignature.Get());
 	commandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
 	commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
 	commandList->SetGraphicsRootDescriptorTable(1, shaderDescriptors->getGPUHandle(textureSRV));
+	commandList->SetGraphicsRootDescriptorTable(2, sampler->getGPUHandle(samplerType));
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 	commandList->DrawInstanced(vertexCount, 1, 0, 0);
@@ -130,16 +132,16 @@ bool ModuleScene::createRootSignature()
 	CD3DX12_DESCRIPTOR_RANGE srvRange;
 	srvRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0);
 
-	CD3DX12_ROOT_PARAMETER rootParameters[2];
+	CD3DX12_DESCRIPTOR_RANGE samplerRange;
+	samplerRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER, 1, 0);
+
+	CD3DX12_ROOT_PARAMETER rootParameters[3];
 	rootParameters[0].InitAsConstants(sizeof(Matrix) / sizeof(UINT32), 0, 0, D3D12_SHADER_VISIBILITY_VERTEX);
 	rootParameters[1].InitAsDescriptorTable(1, &srvRange, D3D12_SHADER_VISIBILITY_PIXEL);
-
-	CD3DX12_STATIC_SAMPLER_DESC sampler;
-	sampler.Init(0, D3D12_FILTER_MIN_MAG_MIP_LINEAR,
-		D3D12_TEXTURE_ADDRESS_MODE_WRAP, D3D12_TEXTURE_ADDRESS_MODE_WRAP, D3D12_TEXTURE_ADDRESS_MODE_WRAP);
+	rootParameters[2].InitAsDescriptorTable(1, &samplerRange, D3D12_SHADER_VISIBILITY_PIXEL);
 
 	CD3DX12_ROOT_SIGNATURE_DESC rootSignatureDesc;
-	rootSignatureDesc.Init(_countof(rootParameters), rootParameters, 1, &sampler,
+	rootSignatureDesc.Init(_countof(rootParameters), rootParameters, 0, nullptr,
 		D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
 	ComPtr<ID3DBlob> blob;

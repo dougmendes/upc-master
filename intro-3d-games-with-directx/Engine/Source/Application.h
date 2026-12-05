@@ -10,6 +10,7 @@ class Module;
 class D3D12Module;
 class ModuleResources;
 class ModuleShaderDescriptors;
+class ModuleSampler;
 
 class Application
 {
@@ -17,8 +18,6 @@ public:
 
 	Application(int argc, wchar_t** argv, void* hWnd);
 	~Application();
-    D3D12Module* getD3D12() const { return d3d12; }
-    ModuleResources* getResources() const { return resources; }
 
 	bool         init();
 	void         update();
@@ -27,7 +26,10 @@ public:
     float                       getFPS() const { return 1000.0f * float(MAX_FPS_TICKS) / tickSum; }
     float                       getAvgElapsedMs() const { return tickSum / float(MAX_FPS_TICKS); }
     uint64_t                    getElapsedMilis() const { return elapsedMilis; }
+    D3D12Module* getD3D12() const { return d3d12; }
+    ModuleSampler* getSampler() const { return sampler; }
     ModuleShaderDescriptors* getShaderDescriptors() const { return shaderDescriptors; }
+    ModuleResources* getResources() const { return resources; }
     bool                        isPaused() const { return paused; }
     bool                        setPaused(bool p) { paused = p; return paused; }
 
@@ -39,6 +41,7 @@ private:
     D3D12Module* d3d12 = nullptr;
     ModuleResources* resources = nullptr;
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
+    ModuleSampler* sampler = nullptr;
     uint64_t  lastMilis = 0;
     TickList  tickList = {};
     uint64_t  tickIndex = 0;

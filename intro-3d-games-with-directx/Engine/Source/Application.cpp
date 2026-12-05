@@ -5,6 +5,7 @@
 #include "ModuleScene.h"
 #include "ModuleResources.h"
 #include "ModuleShaderDescriptors.h"
+#include "ModuleSampler.h"
 
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
@@ -17,6 +18,8 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     shaderDescriptors = new ModuleShaderDescriptors();
     modules.push_back(shaderDescriptors);
     modules.push_back(new ModuleScene());
+    sampler = new ModuleSampler();
+    modules.push_back(sampler);
 }
 
 Application::~Application()

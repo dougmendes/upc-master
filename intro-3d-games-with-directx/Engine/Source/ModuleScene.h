@@ -1,5 +1,6 @@
 #pragma once
 #include "Module.h"
+#include "ModuleSampler.h"
 
 class DebugDrawPass;
 
@@ -21,6 +22,7 @@ private:
 
 	UINT vertexCount = 0;
 	UINT textureSRV = 0;
+	ModuleSampler::Type samplerType = ModuleSampler::Type::LinearWrap;
 
 	ComPtr<ID3D12Resource> vertexBuffer;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView = {};
