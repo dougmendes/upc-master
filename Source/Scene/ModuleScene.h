@@ -9,7 +9,7 @@ class ModuleScene : public Module
 public:
 	ModuleScene();
 	~ModuleScene() override;
-	
+
 	struct Settings
 	{
 		bool showGrid = true;
@@ -42,7 +42,6 @@ private:
 	ComPtr<ID3D12RootSignature> rootSignature;
 	ComPtr<ID3D12PipelineState> pipelineState;
 	ComPtr<ID3D12Resource> texture;
-
 
 	std::unique_ptr<DebugDrawPass> debugDraw;
 };

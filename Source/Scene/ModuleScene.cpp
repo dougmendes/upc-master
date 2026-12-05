@@ -10,12 +10,12 @@
 
 namespace
 {
-	struct Vertex
-	{
-		Vector3 position;
-		Vector2 uv;
-	};
-}
+struct Vertex
+{
+	Vector3 position;
+	Vector2 uv;
+};
+} // namespace
 
 ModuleScene::ModuleScene() = default;
 ModuleScene::~ModuleScene() = default;
@@ -43,7 +43,7 @@ void ModuleScene::render()
 
 	ModuleShaderDescriptors* shaderDescriptors = app->getShaderDescriptors();
 	ModuleSampler* sampler = app->getSampler();
-	ID3D12DescriptorHeap* descriptorHeaps[] = { shaderDescriptors->getHeap(), sampler->getHeap() };
+	ID3D12DescriptorHeap* descriptorHeaps[] = {shaderDescriptors->getHeap(), sampler->getHeap()};
 
 	commandList->SetPipelineState(pipelineState.Get());
 	commandList->SetGraphicsRootSignature(rootSignature.Get());
@@ -68,15 +68,12 @@ void ModuleScene::render()
 
 bool ModuleScene::createVertexBuffer()
 {
-	const Vertex vertices[] =
-	{
-		{ Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f,  1.2f) },
-		{ Vector3(-1.0f,  1.0f, 0.0f), Vector2(-0.2f, -0.2f) },
-		{ Vector3(1.0f,  1.0f, 0.0f), Vector2(1.2f, -0.2f) },
-		{ Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f,  1.2f) },
-		{ Vector3(1.0f,  1.0f, 0.0f), Vector2(1.2f, -0.2f) },
-		{ Vector3(1.0f, -1.0f, 0.0f), Vector2(1.2f,  1.2f) }
-	};
+	const Vertex vertices[] = {{Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f, 1.2f)},
+	                           {Vector3(-1.0f, 1.0f, 0.0f), Vector2(-0.2f, -0.2f)},
+	                           {Vector3(1.0f, 1.0f, 0.0f), Vector2(1.2f, -0.2f)},
+	                           {Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f, 1.2f)},
+	                           {Vector3(1.0f, 1.0f, 0.0f), Vector2(1.2f, -0.2f)},
+	                           {Vector3(1.0f, -1.0f, 0.0f), Vector2(1.2f, 1.2f)}};
 
 	vertexBuffer = app->getResources()->createDefaultBuffer(vertices, sizeof(vertices));
 	if (!vertexBuffer)
@@ -110,19 +107,24 @@ bool ModuleScene::createRootSignature()
 	rootParameters[2].InitAsDescriptorTable(1, &samplerRange, D3D12_SHADER_VISIBILITY_PIXEL);
 
 	CD3DX12_ROOT_SIGNATURE_DESC rootSignatureDesc;
-	rootSignatureDesc.Init(_countof(rootParameters), rootParameters, 0, nullptr,
-		D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+	rootSignatureDesc.Init(_countof(rootParameters),
+	                       rootParameters,
+	                       0,
+	                       nullptr,
+	                       D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
 	ComPtr<ID3DBlob> blob;
 	ComPtr<ID3DBlob> errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&rootSignatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, &blob, &errorBlob);
 	if (FAILED(hr))
 	{
-		LOG("Failed to serialize root signature: %s", errorBlob ? static_cast<const char*>(errorBlob->GetBufferPointer()) : "unknown error");
+		LOG("Failed to serialize root signature: %s",
+		    errorBlob ? static_cast<const char*>(errorBlob->GetBufferPointer()) : "unknown error");
 		return false;
 	}
 
-	hr = app->getD3D12()->getDevice()->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
+	hr = app->getD3D12()->getDevice()->CreateRootSignature(
+	    0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
 	if (FAILED(hr))
 	{
 		LOG("Failed to create root signature: 0x%08X", hr);
@@ -133,24 +135,33 @@ bool ModuleScene::createRootSignature()
 
 bool ModuleScene::createPipelineState()
 {
-	const D3D12_INPUT_ELEMENT_DESC inputLayout[] =
-	{
-		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
-		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
-	};
+	const D3D12_INPUT_ELEMENT_DESC inputLayout[] = {{"POSITION",
+	                                                 0,
+	                                                 DXGI_FORMAT_R32G32B32_FLOAT,
+	                                                 0,
+	                                                 D3D12_APPEND_ALIGNED_ELEMENT,
+	                                                 D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
+	                                                 0},
+	                                                {"TEXCOORD",
+	                                                 0,
+	                                                 DXGI_FORMAT_R32G32_FLOAT,
+	                                                 0,
+	                                                 D3D12_APPEND_ALIGNED_ELEMENT,
+	                                                 D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
+	                                                 0}};
 
 	const std::vector<uint8_t> vertexShader = DX::ReadData(L"SceneVS.cso");
 	const std::vector<uint8_t> pixelShader = DX::ReadData(L"ScenePS.cso");
 
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
 	psoDesc.pRootSignature = rootSignature.Get();
-	psoDesc.VS = { vertexShader.data(), vertexShader.size() };
-	psoDesc.PS = { pixelShader.data(), pixelShader.size() };
-	psoDesc.InputLayout = { inputLayout, _countof(inputLayout) };
+	psoDesc.VS = {vertexShader.data(), vertexShader.size()};
+	psoDesc.PS = {pixelShader.data(), pixelShader.size()};
+	psoDesc.InputLayout = {inputLayout, _countof(inputLayout)};
 	psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 	psoDesc.NumRenderTargets = 1;
 	psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
-	psoDesc.SampleDesc = { 1, 0 };
+	psoDesc.SampleDesc = {1, 0};
 	psoDesc.SampleMask = UINT_MAX;
 	psoDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
 	psoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);

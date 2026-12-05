@@ -5,39 +5,19 @@
 class Module
 {
 public:
+	Module() {}
 
-	Module()
-	{
-	}
+	virtual ~Module() {}
 
-    virtual ~Module()
-    {
+	virtual bool init() { return true; }
 
-    }
+	virtual void update() {}
 
-	virtual bool init() 
-	{
-		return true; 
-	}
+	virtual void preRender() {}
 
-	virtual void update()
-	{
-	}
+	virtual void postRender() {}
 
-    virtual void preRender()
-    {
-    }
+	virtual void render() {}
 
-    virtual void postRender()
-	{
-	}
-
-    virtual void render()
-    {
-    }
-
-    virtual bool cleanUp()
-	{ 
-		return true; 
-	}
+	virtual bool cleanUp() { return true; }
 };

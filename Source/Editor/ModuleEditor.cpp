@@ -7,7 +7,9 @@
 #include "Scene/ModuleScene.h"
 #include "Editor/ImGuiPass.h"
 
-ModuleEditor::ModuleEditor(HWND hwnd) : hwnd(hwnd) {}
+ModuleEditor::ModuleEditor(HWND hwnd) : hwnd(hwnd)
+{
+}
 ModuleEditor::~ModuleEditor() = default;
 
 bool ModuleEditor::init()
@@ -19,8 +21,10 @@ bool ModuleEditor::init()
 		return false;
 	}
 
-	imguiPass = std::make_unique<ImGuiPass>(app->getD3D12()->getDevice(), hwnd,
-		shaderDescriptors->getCPUHandle(fontDescriptor), shaderDescriptors->getGPUHandle(fontDescriptor));
+	imguiPass = std::make_unique<ImGuiPass>(app->getD3D12()->getDevice(),
+	                                        hwnd,
+	                                        shaderDescriptors->getCPUHandle(fontDescriptor),
+	                                        shaderDescriptors->getGPUHandle(fontDescriptor));
 	return true;
 }
 
@@ -34,7 +38,7 @@ void ModuleEditor::render()
 {
 	ID3D12GraphicsCommandList* commandList = app->getD3D12()->getCommandList();
 
-	ID3D12DescriptorHeap* descriptorHeaps[] = { app->getShaderDescriptors()->getHeap() };
+	ID3D12DescriptorHeap* descriptorHeaps[] = {app->getShaderDescriptors()->getHeap()};
 	commandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
 
 	imguiPass->record(commandList);

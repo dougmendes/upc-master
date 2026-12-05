@@ -18,7 +18,10 @@ public:
 	ID3D12CommandQueue* getCommandQueue() const { return commandQueue.Get(); }
 	ID3D12GraphicsCommandList* getCommandList() const { return commandList.Get(); }
 	D3D12_CPU_DESCRIPTOR_HANDLE getRenderTargetDescriptor() const;
-	D3D12_CPU_DESCRIPTOR_HANDLE getDepthStencilDescriptor() const { return dsvHeap->GetCPUDescriptorHandleForHeapStart(); }
+	D3D12_CPU_DESCRIPTOR_HANDLE getDepthStencilDescriptor() const
+	{
+		return dsvHeap->GetCPUDescriptorHandleForHeapStart();
+	}
 	UINT getWindowWidth() const { return windowWidth; }
 	UINT getWindowHeight() const { return windowHeight; }
 
@@ -57,6 +60,4 @@ private:
 	ComPtr<ID3D12CommandAllocator> commandAllocators[FRAMES_IN_FLIGHT];
 	ComPtr<ID3D12GraphicsCommandList> commandList;
 	ComPtr<ID3D12Fence> fence;
-
 };
-

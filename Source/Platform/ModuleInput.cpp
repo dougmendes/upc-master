@@ -8,11 +8,9 @@
 
 ModuleInput::ModuleInput(HWND hWnd)
 {
-    keyboard = std::make_unique<Keyboard>();
-    mouse = std::make_unique<Mouse>();
-    gamePad = std::make_unique<GamePad>();
+	keyboard = std::make_unique<Keyboard>();
+	mouse = std::make_unique<Mouse>();
+	gamePad = std::make_unique<GamePad>();
 
-    mouse->SetWindow(hWnd);
+	mouse->SetWindow(hWnd);
 }
-
-

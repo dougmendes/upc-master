@@ -1,16 +1,20 @@
 #include "Globals.h"
 #include "Render/D3D12Module.h"
 
-D3D12Module::D3D12Module(HWND hwnd) : hwnd(hwnd){}
+D3D12Module::D3D12Module(HWND hwnd) : hwnd(hwnd)
+{
+}
 
-void EnableDebugLayer() {
+void EnableDebugLayer()
+{
 #ifdef _DEBUG
 	ComPtr<ID3D12Debug> debugController;
 	if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debugController))))
 	{
 		debugController->EnableDebugLayer();
 	}
-	else {
+	else
+	{
 		LOG("Failed to enable D3D12 debug layer.");
 	}
 #endif
@@ -38,13 +42,11 @@ bool D3D12Module::createFactory()
 bool D3D12Module::selectAdapter()
 {
 	// Select the first hardware adapter that supports D3D12
-	for (UINT adapterIndex = 0; ; ++adapterIndex)
+	for (UINT adapterIndex = 0;; ++adapterIndex)
 	{
 		ComPtr<IDXGIAdapter1> currentAdapter;
 		if (FAILED(factory->EnumAdapterByGpuPreference(
-			adapterIndex,
-			DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
-			IID_PPV_ARGS(&currentAdapter))))
+		        adapterIndex, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&currentAdapter))))
 		{
 			LOG("No suitable adapter found.");
 			return false;
@@ -111,7 +113,7 @@ bool D3D12Module::createSwapChain(UINT width, UINT height)
 	swapChainDesc.Height = height;
 	swapChainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 	swapChainDesc.Stereo = FALSE;
-	swapChainDesc.SampleDesc = { 1, 0 };
+	swapChainDesc.SampleDesc = {1, 0};
 	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
 	swapChainDesc.BufferCount = FRAMES_IN_FLIGHT;
 	swapChainDesc.Scaling = DXGI_SCALING_STRETCH;
@@ -120,13 +122,8 @@ bool D3D12Module::createSwapChain(UINT width, UINT height)
 	swapChainDesc.Flags = 0;
 
 	ComPtr<IDXGISwapChain1> swapChain1;
-	HRESULT hr = factory->CreateSwapChainForHwnd(
-		commandQueue.Get(),
-		hwnd,
-		&swapChainDesc,
-		nullptr,
-		nullptr,
-		&swapChain1);
+	HRESULT hr =
+	    factory->CreateSwapChainForHwnd(commandQueue.Get(), hwnd, &swapChainDesc, nullptr, nullptr, &swapChain1);
 	if (FAILED(hr))
 	{
 		LOG("Failed to create swap chain: 0x%08X", hr);
@@ -158,7 +155,7 @@ bool D3D12Module::createRenderTargets()
 
 	// Find the size of the RTV descriptor
 	rtvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
-	
+
 	// Create RTVs for each back buffer
 	return createRenderTargetViews();
 }
@@ -185,9 +182,8 @@ bool D3D12Module::createCommandObjects()
 {
 	for (UINT i = 0; i < FRAMES_IN_FLIGHT; ++i)
 	{
-		HRESULT hr = device->CreateCommandAllocator(
-			D3D12_COMMAND_LIST_TYPE_DIRECT, 
-			IID_PPV_ARGS(&commandAllocators[i]));
+		HRESULT hr =
+		    device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocators[i]));
 		if (FAILED(hr))
 		{
 			LOG("Failed to create command allocator %u: 0x%08X", i, hr);
@@ -195,11 +191,7 @@ bool D3D12Module::createCommandObjects()
 		}
 	}
 	HRESULT hr = device->CreateCommandList(
-		0, 
-		D3D12_COMMAND_LIST_TYPE_DIRECT, 
-		commandAllocators[0].Get(), 
-		nullptr, 
-		IID_PPV_ARGS(&commandList));
+	    0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocators[0].Get(), nullptr, IID_PPV_ARGS(&commandList));
 	if (FAILED(hr))
 	{
 		LOG("Failed to create command list: 0x%08X", hr);
@@ -281,14 +273,14 @@ void D3D12Module::preRender()
 	}
 
 	CD3DX12_RESOURCE_BARRIER toRenderTarget = CD3DX12_RESOURCE_BARRIER::Transition(
-		backBuffers[frameIndex].Get(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+	    backBuffers[frameIndex].Get(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 	commandList->ResourceBarrier(1, &toRenderTarget);
 
 	const D3D12_CPU_DESCRIPTOR_HANDLE rtv = getRenderTargetDescriptor();
 	const D3D12_CPU_DESCRIPTOR_HANDLE dsv = getDepthStencilDescriptor();
 	commandList->OMSetRenderTargets(1, &rtv, FALSE, &dsv);
 
-	const float clearColor[] = { 0.1f, 0.2f, 0.4f, 1.0f };
+	const float clearColor[] = {0.1f, 0.2f, 0.4f, 1.0f};
 	commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
 	commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
@@ -301,7 +293,7 @@ void D3D12Module::preRender()
 void D3D12Module::postRender()
 {
 	CD3DX12_RESOURCE_BARRIER toPresent = CD3DX12_RESOURCE_BARRIER::Transition(
-		backBuffers[frameIndex].Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+	    backBuffers[frameIndex].Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
 	commandList->ResourceBarrier(1, &toPresent);
 
 	HRESULT hr = commandList->Close();
@@ -311,7 +303,7 @@ void D3D12Module::postRender()
 		return;
 	}
 
-	ID3D12CommandList* lists[] = { commandList.Get() };
+	ID3D12CommandList* lists[] = {commandList.Get()};
 	commandQueue->ExecuteCommandLists(_countof(lists), lists);
 
 	hr = swapChain->Present(1, 0);
@@ -329,11 +321,9 @@ void D3D12Module::postRender()
 	}
 }
 
-
 D3D12_CPU_DESCRIPTOR_HANDLE D3D12Module::getRenderTargetDescriptor() const
 {
-	return CD3DX12_CPU_DESCRIPTOR_HANDLE(
-		rtvHeap->GetCPUDescriptorHandleForHeapStart(), frameIndex, rtvDescriptorSize);
+	return CD3DX12_CPU_DESCRIPTOR_HANDLE(rtvHeap->GetCPUDescriptorHandleForHeapStart(), frameIndex, rtvDescriptorSize);
 }
 
 void D3D12Module::resize()
@@ -391,43 +381,53 @@ bool D3D12Module::init()
 
 	EnableDebugLayer();
 
-	if (!createFactory()) {
+	if (!createFactory())
+	{
 		LOG("Failed to create DXGI factory.");
 		return false;
 	}
-	if (!selectAdapter()) {
+	if (!selectAdapter())
+	{
 		LOG("Failed to select D3D12 adapter.");
 		return false;
 	}
-	if (!createDevice()) {
+	if (!createDevice())
+	{
 		LOG("Failed to create D3D12 device.");
 		return false;
 	}
-	if (!createCommandQueue()) {
+	if (!createCommandQueue())
+	{
 		LOG("Failed to create D3D12 command queue.");
 		return false;
 	}
-	if (!createSwapChain(windowWidth, windowHeight)) {
+	if (!createSwapChain(windowWidth, windowHeight))
+	{
 		LOG("Failed to create swap chain.");
 		return false;
 	}
-	if (!createRenderTargets()) {
+	if (!createRenderTargets())
+	{
 		LOG("Failed to create render targets.");
 		return false;
 	}
-	if (!createDepthStencilHeap()) {
+	if (!createDepthStencilHeap())
+	{
 		LOG("Failed to create depth stencil.");
 		return false;
 	}
-	if (!createCommandObjects()) {
+	if (!createCommandObjects())
+	{
 		LOG("Failed to create command objects.");
 		return false;
 	}
-	if (!createFence()) {
+	if (!createFence())
+	{
 		LOG("Failed to create fence.");
 		return false;
 	}
-	if (!flush()) {
+	if (!flush())
+	{
 		LOG("Failed to flush command queue.");
 		return false;
 	}
@@ -488,16 +488,19 @@ bool D3D12Module::createDepthStencilBuffer()
 {
 	CD3DX12_HEAP_PROPERTIES heapProperties(D3D12_HEAP_TYPE_DEFAULT);
 	CD3DX12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Tex2D(
-		DXGI_FORMAT_D32_FLOAT, windowWidth, windowHeight, 1, 1, 1, 0, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL);
+	    DXGI_FORMAT_D32_FLOAT, windowWidth, windowHeight, 1, 1, 1, 0, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL);
 
 	D3D12_CLEAR_VALUE clearValue = {};
 	clearValue.Format = DXGI_FORMAT_D32_FLOAT;
 	clearValue.DepthStencil.Depth = 1.0f;
 	clearValue.DepthStencil.Stencil = 0;
 
-	HRESULT hr = device->CreateCommittedResource(
-		&heapProperties, D3D12_HEAP_FLAG_NONE, &desc,
-		D3D12_RESOURCE_STATE_DEPTH_WRITE, &clearValue, IID_PPV_ARGS(&depthStencilBuffer));
+	HRESULT hr = device->CreateCommittedResource(&heapProperties,
+	                                             D3D12_HEAP_FLAG_NONE,
+	                                             &desc,
+	                                             D3D12_RESOURCE_STATE_DEPTH_WRITE,
+	                                             &clearValue,
+	                                             IID_PPV_ARGS(&depthStencilBuffer));
 	if (FAILED(hr))
 	{
 		LOG("Failed to create depth stencil buffer: 0x%08X", hr);
