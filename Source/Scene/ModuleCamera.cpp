@@ -11,8 +11,6 @@
 
 bool ModuleCamera::init()
 {
-	pivotDistance = position.Length();
-
 	const Mouse::State mouse = Mouse::Get().GetState();
 	lastMouseX = mouse.x;
 	lastMouseY = mouse.y;
@@ -84,8 +82,9 @@ void ModuleCamera::update()
 
 void ModuleCamera::focus(const Vector3& center, float radius)
 {
-	pivotDistance = radius / std::sin(FIELD_OF_VIEW * 0.5f);
-	position = center - getForward() * pivotDistance;
+	target = center;
+	const float distance = radius / std::sin(FIELD_OF_VIEW * 0.5f);
+	position = target - getForward() * distance;
 }
 
 Vector3 ModuleCamera::getForward() const
@@ -102,16 +101,23 @@ void ModuleCamera::rotate(float deltaX, float deltaY)
 
 void ModuleCamera::orbit(float deltaX, float deltaY)
 {
-	const Vector3 pivot = position + getForward() * pivotDistance;
+	const float distance = Vector3::Distance(position, target);
+	lookAt(target);
 	rotate(deltaX, deltaY);
-	position = pivot - getForward() * pivotDistance;
+	position = target - getForward() * distance;
 }
 
 void ModuleCamera::zoom(float amount)
 {
-	const float step = std::min(amount * ZOOM_STEP, pivotDistance - MIN_PIVOT_DISTANCE);
-	position += getForward() * step;
-	pivotDistance -= step;
+	const Vector3 forward = getForward();
+	float step = amount * ZOOM_STEP;
+
+	const float distanceAhead = (target - position).Dot(forward);
+	if (distanceAhead > 0.0f)
+	{
+		step = std::min(step, std::max(distanceAhead - MIN_TARGET_DISTANCE, 0.0f));
+	}
+	position += forward * step;
 }
 
 void ModuleCamera::updateMatrices()
@@ -121,4 +127,12 @@ void ModuleCamera::updateMatrices()
 	const D3D12Module* d3d12 = app->getD3D12();
 	const float aspect = static_cast<float>(d3d12->getWindowWidth()) / static_cast<float>(d3d12->getWindowHeight());
 	projection = Matrix::CreatePerspectiveFieldOfView(FIELD_OF_VIEW, aspect, NEAR_PLANE, FAR_PLANE);
+}
+
+void ModuleCamera::lookAt(const Vector3& point)
+{
+	Vector3 direction = point - position;
+	direction.Normalize();
+	yaw = std::atan2(direction.x, -direction.z);
+	pitch = std::clamp(std::asin(direction.y), -MAX_PITCH, MAX_PITCH);
 }

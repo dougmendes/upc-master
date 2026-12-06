@@ -18,6 +18,7 @@ private:
 	void orbit(float deltaX, float deltaY);
 	void zoom(float amount);
 	void updateMatrices();
+	void lookAt(const Vector3& point);
 
 	static constexpr float FIELD_OF_VIEW = XM_PIDIV4;
 	static constexpr float NEAR_PLANE = 0.1f;
@@ -25,13 +26,14 @@ private:
 	static constexpr float MOVE_SPEED = 5.0f;       // units per second
 	static constexpr float ROTATION_SPEED = 0.005f; // radians per pixel
 	static constexpr float ZOOM_STEP = 1.0f;        // units per wheel notch
-	static constexpr float MIN_PIVOT_DISTANCE = 0.5f;
+	static constexpr float MIN_TARGET_DISTANCE = 0.5f;
 	static constexpr float MAX_PITCH = 1.55f; // just under 90 degrees
 
 	Vector3 position = Vector3(0.0f, 10.0f, 10.0f);
+	Vector3 target = Vector3::Zero;
+
 	float yaw = 0.0f;
 	float pitch = -XM_PIDIV4;
-	float pivotDistance = 0.0f;
 
 	int lastMouseX = 0;
 	int lastMouseY = 0;
