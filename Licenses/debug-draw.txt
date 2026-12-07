@@ -1,0 +1,11 @@
+Debug Draw - https://github.com/glampert/debug-draw
+Author: Guilherme R. Lampert
+
+LICENSE
+
+This software is in the public domain. Where that dedication is not recognized,
+you are granted a perpetual, irrevocable license to copy, distribute, and modify
+this file as you see fit.
+
+The source code is provided "as is", without warranty of any kind, express or implied.
+No attribution is required, but a mention about the author(s) is appreciated.
