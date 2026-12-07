@@ -1,13 +1,21 @@
-# EngineName
+<p align="center">
+  <img src="canary.png" width="200" alt="Canary Engine logo">
+</p>
+
+# Canary Engine
 
 A small DirectX 12 engine developed for the Game Engines course of the UPC master's degree.
 This first version (Assignment 1) is a 3D quad and texture viewer.
 
 GitHub: https://github.com/dougmendes/upc-master
 
+## Author
+
+- Douglas Mendes ([dougmendes](https://github.com/dougmendes))
+
 ## How to use
 
-Run `EngineName.exe`. The texture `Assets/texture.jpg` is loaded at start and shown on a quad
+Run `CanaryEngine.exe`. The texture `Assets/texture.jpg` is loaded at start and shown on a quad
 at the origin of the world, together with a grid on the XZ plane and the world axis.
 
 ### Camera controls
@@ -87,12 +95,12 @@ DirectXTex is built automatically as a project dependency.
 
 ## Third-party libraries
 
-| Library | Licence |
+| Library | license |
 |---|---|
 | [DirectXTex](https://github.com/microsoft/DirectXTex) | MIT |
 | [DirectXTK](https://github.com/microsoft/DirectXTK) (Keyboard, Mouse, GamePad, SimpleMath) | MIT |
 | [Dear ImGui](https://github.com/ocornut/imgui) | MIT |
 | [debug-draw](https://github.com/glampert/debug-draw) | Public domain |
-| [WinPixEventRuntime](https://devblogs.microsoft.com/pix/winpixeventruntime/) | See `Licences/` |
+| [WinPixEventRuntime](https://devblogs.microsoft.com/pix/winpixeventruntime/) | See `licenses/` |
 
-The full licence texts are in the `Licences` folder.
+The full license texts are in the `licenses` folder.
