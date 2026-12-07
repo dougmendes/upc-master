@@ -149,6 +149,11 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 
 	if (!app->init())
 	{
+		MessageBoxW(hWnd,
+		            L"Failed to initialise the engine.\nMake sure the Assets folder and the .cso files are next to the "
+		            L"executable.",
+		            L"Canary Engine",
+		            MB_OK | MB_ICONERROR);
 		delete app;
 
 		return FALSE;
