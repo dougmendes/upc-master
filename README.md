@@ -17,7 +17,7 @@ at the origin of the world, together with a grid on the XZ plane and the world a
 | Hold **Right mouse button** + move mouse | Free look |
 | Hold **Right mouse button** + **W / A / S / D** | FPS-like movement |
 | **Mouse wheel** | Zoom in / out |
-| **Alt + Left mouse button** + move mouse | Orbit around the point in front of the camera |
+| **Alt + Left mouse button** + move mouse | Orbit around the object (the last focused target) |
 | **F** | Focus the camera on the geometry |
 | Hold **Shift** | Double movement and zoom speed |
 
