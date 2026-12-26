@@ -57,6 +57,9 @@
     <ClInclude Include="Render\ModuleSampler.h" />
     <ClInclude Include="Editor\ModuleEditor.h" />
     <ClInclude Include="Scene\ModuleCamera.h" />
+    <ClInclude Include="Render\ShaderData.h" />
+    <ClInclude Include="Scene\Transform.h" />
+    <ClInclude Include="Scene\LightSettings.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />
