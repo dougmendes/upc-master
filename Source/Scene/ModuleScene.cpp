@@ -14,6 +14,7 @@ struct Vertex
 {
 	Vector3 position;
 	Vector2 uv;
+	Vector3 normal;
 };
 } // namespace
 
@@ -68,12 +69,12 @@ void ModuleScene::render()
 
 bool ModuleScene::createVertexBuffer()
 {
-	const Vertex vertices[] = {{Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f, 1.2f)},
-	                           {Vector3(-1.0f, 1.0f, 0.0f), Vector2(-0.2f, -0.2f)},
-	                           {Vector3(1.0f, 1.0f, 0.0f), Vector2(1.2f, -0.2f)},
-	                           {Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f, 1.2f)},
-	                           {Vector3(1.0f, 1.0f, 0.0f), Vector2(1.2f, -0.2f)},
-	                           {Vector3(1.0f, -1.0f, 0.0f), Vector2(1.2f, 1.2f)}};
+	const Vertex vertices[] = {{Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f, 1.2f), Vector3(0.0f, 0.0f, 1.0f)},
+	                           {Vector3(-1.0f, 1.0f, 0.0f), Vector2(-0.2f, -0.2f), Vector3(0.0f, 0.0f, 1.0f)},
+	                           {Vector3(1.0f, 1.0f, 0.0f), Vector2(1.2f, -0.2f), Vector3(0.0f, 0.0f, 1.0f)},
+	                           {Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f, 1.2f), Vector3(0.0f, 0.0f, 1.0f)},
+	                           {Vector3(1.0f, 1.0f, 0.0f), Vector2(1.2f, -0.2f), Vector3(0.0f, 0.0f, 1.0f)},
+	                           {Vector3(1.0f, -1.0f, 0.0f), Vector2(1.2f, 1.2f), Vector3(0.0f, 0.0f, 1.0f)}};
 
 	vertexBuffer = app->getResources()->createDefaultBuffer(vertices, sizeof(vertices));
 	if (!vertexBuffer)
@@ -145,6 +146,13 @@ bool ModuleScene::createPipelineState()
 	                                                {"TEXCOORD",
 	                                                 0,
 	                                                 DXGI_FORMAT_R32G32_FLOAT,
+	                                                 0,
+	                                                 D3D12_APPEND_ALIGNED_ELEMENT,
+	                                                 D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
+	                                                 0},
+													{"NORMAL",
+	                                                 0,
+													 DXGI_FORMAT_R32G32B32_FLOAT,
 	                                                 0,
 	                                                 D3D12_APPEND_ALIGNED_ELEMENT,
 	                                                 D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
