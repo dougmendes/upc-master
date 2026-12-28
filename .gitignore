@@ -11,3 +11,5 @@
 
 # ImGui layout (per-user)
 imgui.ini
+
+enc_temp_folder/
