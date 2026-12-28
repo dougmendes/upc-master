@@ -1,3 +1,2 @@
 DisableFormat: true
-SortIncludes:
-  Enabled: false
+SortIncludes: Never
