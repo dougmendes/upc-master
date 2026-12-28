@@ -26,6 +26,7 @@
     <ClCompile Include="Render\ModuleSampler.cpp" />
     <ClCompile Include="Editor\ModuleEditor.cpp" />
     <ClCompile Include="Scene\ModuleCamera.cpp" />
+    <ClCompile Include="Scene\TinyGltf.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-docking\backends\imgui_impl_dx12.h" />
@@ -60,6 +61,7 @@
     <ClInclude Include="Render\ShaderData.h" />
     <ClInclude Include="Scene\Transform.h" />
     <ClInclude Include="Scene\LightSettings.h" />
+    <ClInclude Include="Scene\TinyGltf.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />
