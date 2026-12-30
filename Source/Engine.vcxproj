@@ -189,6 +189,7 @@
     <ClInclude Include="Render\ShaderData.h" />
     <ClInclude Include="Scene\GltfUtils.h" />
     <ClInclude Include="Scene\LightSettings.h" />
+    <ClInclude Include="Scene\Mesh.h" />
     <ClInclude Include="Scene\ModuleCamera.h" />
     <ClInclude Include="Editor\ModuleEditor.h" />
     <ClInclude Include="Editor\ImGuiPass.h" />
@@ -290,6 +291,7 @@
     </ClCompile>
     <ClCompile Include="Editor\ImGuiPass.cpp" />
     <ClCompile Include="3rdParty\DirectXTK\Keyboard.cpp" />
+    <ClCompile Include="Scene\Mesh.cpp" />
     <ClCompile Include="Scene\ModuleCamera.cpp" />
     <ClCompile Include="Editor\ModuleEditor.cpp" />
     <ClCompile Include="Platform\ModuleInput.cpp" />
