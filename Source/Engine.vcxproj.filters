@@ -28,6 +28,8 @@
     <ClCompile Include="Scene\ModuleCamera.cpp" />
     <ClCompile Include="Scene\TinyGltf.cpp" />
     <ClCompile Include="Scene\GltfUtils.cpp" />
+    <ClCompile Include="Scene\Mesh.cpp" />
+    <ClCompile Include="Scene\Material.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-docking\backends\imgui_impl_dx12.h" />
@@ -64,6 +66,8 @@
     <ClInclude Include="Scene\LightSettings.h" />
     <ClInclude Include="Scene\TinyGltf.h" />
     <ClInclude Include="Scene\GltfUtils.h" />
+    <ClInclude Include="Scene\Mesh.h" />
+    <ClInclude Include="Scene\Material.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />
