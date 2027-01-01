@@ -2,21 +2,10 @@
 #include "Scene/ModuleScene.h"
 #include "Core/Application.h"
 #include "Render/D3D12Module.h"
-#include "Render/ModuleResources.h"
 #include "ReadData.h"
 #include "Render/DebugDrawPass.h"
 #include "Render/ModuleShaderDescriptors.h"
 #include "Scene/ModuleCamera.h"
-
-namespace
-{
-struct Vertex
-{
-	Vector3 position;
-	Vector2 uv;
-	Vector3 normal;
-};
-} // namespace
 
 ModuleScene::ModuleScene() = default;
 ModuleScene::~ModuleScene() = default;
@@ -26,7 +15,7 @@ bool ModuleScene::init()
 	D3D12Module* d3d12 = app->getD3D12();
 	debugDraw = std::make_unique<DebugDrawPass>(d3d12->getDevice(), d3d12->getCommandQueue());
 
-	return createVertexBuffer() && createTexture() && createRootSignature() && createPipelineState();
+	return loadModel() && createRootSignature() && createPipelineState();
 }
 
 void ModuleScene::render()
@@ -39,8 +28,7 @@ void ModuleScene::render()
 	const ModuleCamera* camera = app->getCamera();
 	const Matrix& view = camera->getView();
 	const Matrix& proj = camera->getProjection();
-	const Matrix model = Matrix::Identity;
-	const Matrix mvp = (model * view * proj).Transpose();
+	const Matrix mvp = (model.getModelMatrix() * view * proj).Transpose();
 
 	ModuleShaderDescriptors* shaderDescriptors = app->getShaderDescriptors();
 	ModuleSampler* sampler = app->getSampler();
@@ -50,11 +38,16 @@ void ModuleScene::render()
 	commandList->SetGraphicsRootSignature(rootSignature.Get());
 	commandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
 	commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
-	commandList->SetGraphicsRootDescriptorTable(1, shaderDescriptors->getGPUHandle(textureSRV));
 	commandList->SetGraphicsRootDescriptorTable(2, sampler->getGPUHandle(settings.samplerType));
-	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
-	commandList->DrawInstanced(vertexCount, 1, 0, 0);
+
+	BEGIN_EVENT(commandList, "Model Render Pass");
+	for (const Mesh& mesh : model.getMeshes())
+	{
+		const Material& material = model.getMaterial(mesh);
+		commandList->SetGraphicsRootDescriptorTable(1, shaderDescriptors->getGPUHandle(material.getTextureSRV()));
+		mesh.draw(commandList);
+	}
+	END_EVENT(commandList);
 
 	if (settings.showGrid)
 	{
@@ -67,30 +60,14 @@ void ModuleScene::render()
 	debugDraw->record(commandList, width, height, view, proj);
 }
 
-bool ModuleScene::createVertexBuffer()
+bool ModuleScene::loadModel()
 {
-	const Vertex vertices[] = {{Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f, 1.2f), Vector3(0.0f, 0.0f, 1.0f)},
-	                           {Vector3(-1.0f, 1.0f, 0.0f), Vector2(-0.2f, -0.2f), Vector3(0.0f, 0.0f, 1.0f)},
-	                           {Vector3(1.0f, 1.0f, 0.0f), Vector2(1.2f, -0.2f), Vector3(0.0f, 0.0f, 1.0f)},
-	                           {Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f, 1.2f), Vector3(0.0f, 0.0f, 1.0f)},
-	                           {Vector3(1.0f, 1.0f, 0.0f), Vector2(1.2f, -0.2f), Vector3(0.0f, 0.0f, 1.0f)},
-	                           {Vector3(1.0f, -1.0f, 0.0f), Vector2(1.2f, 1.2f), Vector3(0.0f, 0.0f, 1.0f)}};
+	if (!model.load("Assets/Models/Duck/Duck.gltf")) return false;
 
-	vertexBuffer = app->getResources()->createDefaultBuffer(vertices, sizeof(vertices));
-	if (!vertexBuffer)
-	{
-		LOG("Failed to create quad vertex buffer.");
-		return false;
-	}
-
-	vertexCount = _countof(vertices);
-	for (const Vertex& vertex : vertices)
-	{
-		boundingRadius = std::max(boundingRadius, vertex.position.Length());
-	}
-	vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
-	vertexBufferView.SizeInBytes = sizeof(vertices);
-	vertexBufferView.StrideInBytes = sizeof(Vertex);
+	// The Duck is modelled in centimetres, and its glTF node scale is ignored
+	Transform transform;
+	transform.scale = Vector3(0.01f);
+	model.setTransform(transform);
 	return true;
 }
 
@@ -172,6 +149,7 @@ bool ModuleScene::createPipelineState()
 	psoDesc.SampleDesc = {1, 0};
 	psoDesc.SampleMask = UINT_MAX;
 	psoDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
+	psoDesc.RasterizerState.FrontCounterClockwise = TRUE; // glTF winding
 	psoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
 	psoDesc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
 	psoDesc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
@@ -182,22 +160,5 @@ bool ModuleScene::createPipelineState()
 		LOG("Failed to create pipeline state: 0x%08X", hr);
 		return false;
 	}
-	return true;
-}
-bool ModuleScene::createTexture()
-{
-	texture = app->getResources()->createTextureFromFile(L"Assets/texture.jpg");
-	if (!texture)
-	{
-		return false;
-	}
-
-	textureSRV = app->getShaderDescriptors()->createSRV(texture.Get());
-	if (textureSRV == ModuleShaderDescriptors::INVALID_INDEX)
-	{
-		return false;
-	}
-
-	LOG("Texture SRV created at descriptor %u", textureSRV);
 	return true;
 }

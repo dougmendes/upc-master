@@ -26,6 +26,7 @@ public:
 	UINT getNumIndices() const { return numIndices; }
 	UINT getIndexElementSize() const { return indexElementSize; }
 	int getMaterialIndex() const { return materialIndex; }
+	const BoundingSphere& getBounds() const { return bounds; }
 
 private:
 	bool loadVertices(const tinygltf::Model& model, const tinygltf::Primitive& primitive);
@@ -40,4 +41,5 @@ private:
 	UINT numIndices = 0;
 	UINT indexElementSize = 0;
 	int materialIndex = -1;
+	BoundingSphere bounds; // in object space
 };
