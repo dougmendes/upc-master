@@ -61,6 +61,8 @@ bool Mesh::loadVertices(const tinygltf::Model& model, const tinygltf::Primitive&
 		return false;
 	}
 
+	BoundingSphere::CreateFromPoints(bounds, numVertices, &vertices[0].position, sizeof(Vertex));
+
 	// Optional attributes: if missing, the Vertex defaults are kept
 	GltfUtils::loadAccessorData(vertexData + offsetof(Vertex, texCoord0),
 	                            sizeof(Vector2),

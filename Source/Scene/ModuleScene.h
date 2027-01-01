@@ -1,6 +1,7 @@
 #pragma once
 #include "Core/Module.h"
 #include "Render/ModuleSampler.h"
+#include "Scene/Model.h"
 
 class DebugDrawPass;
 
@@ -18,30 +19,23 @@ public:
 	};
 
 	Settings& getSettings() { return settings; }
-	Vector3 getBoundingCenter() const { return Vector3::Zero; }
-	float getBoundingRadius() const { return boundingRadius; }
+	Model& getModel() { return model; }
+	Vector3 getBoundingCenter() const { return model.getWorldBounds().Center; }
+	float getBoundingRadius() const { return model.getWorldBounds().Radius; }
 
 	bool init() override;
 	void render() override;
 
 private:
-	bool createVertexBuffer();
+	bool loadModel();
 	bool createRootSignature();
 	bool createPipelineState();
-	bool createTexture();
-
-	UINT vertexCount = 0;
-	UINT textureSRV = 0;
-
-	float boundingRadius = 0.0f;
 
 	Settings settings;
+	Model model;
 
-	ComPtr<ID3D12Resource> vertexBuffer;
-	D3D12_VERTEX_BUFFER_VIEW vertexBufferView = {};
 	ComPtr<ID3D12RootSignature> rootSignature;
 	ComPtr<ID3D12PipelineState> pipelineState;
-	ComPtr<ID3D12Resource> texture;
 
 	std::unique_ptr<DebugDrawPass> debugDraw;
 };

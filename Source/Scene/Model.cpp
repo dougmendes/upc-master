@@ -44,7 +44,13 @@ bool Model::load(const char* assetFileName)
 		for (const tinygltf::Primitive& primitive : gltfMesh.primitives)
 		{
 			Mesh mesh;
-			if (mesh.load(model, primitive)) meshes.push_back(std::move(mesh));
+			if (!mesh.load(model, primitive)) continue;
+
+			if (meshes.empty())
+				bounds = mesh.getBounds();
+			else
+				BoundingSphere::CreateMerged(bounds, bounds, mesh.getBounds());
+			meshes.push_back(std::move(mesh));
 		}
 	}
 
@@ -56,6 +62,13 @@ const Material& Model::getMaterial(const Mesh& mesh) const
 {
 	const int index = mesh.getMaterialIndex();
 	return index >= 0 ? materials[index] : materials.back();
+}
+
+BoundingSphere Model::getWorldBounds() const
+{
+	BoundingSphere worldBounds;
+	bounds.Transform(worldBounds, getModelMatrix());
+	return worldBounds;
 }
 
 void Model::setTransform(const Transform& newTransform)
