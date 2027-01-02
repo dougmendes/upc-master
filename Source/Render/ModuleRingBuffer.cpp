@@ -24,6 +24,12 @@ bool ModuleRingBuffer::init()
 
 void ModuleRingBuffer::preRender()
 {
+	const UINT currentIndex = app->getD3D12()->getFrameIndex();
+	const size_t bytesToFree = allocatedInFrame[currentIndex];
+	
+	tail = (tail + bytesToFree) % BUFFER_SIZE;
+	totalAllocated -= bytesToFree;
+	allocatedInFrame[currentIndex] = 0;
 }
 
 ModuleRingBuffer::Allocation ModuleRingBuffer::allocateBuffer(size_t size)
@@ -32,7 +38,39 @@ ModuleRingBuffer::Allocation ModuleRingBuffer::allocateBuffer(size_t size)
 	const size_t alignedSize = (size + (alignment - 1)) / alignment * alignment;
 
 	Allocation temp;
-	if (head + alignedSize <= BUFFER_SIZE)
+	if (head > tail || totalAllocated == 0)
+	{
+		if (head + alignedSize <= BUFFER_SIZE)
+		{
+			temp.cpuPointer = mappedData + head;
+			temp.gpuAddress = buffer->GetGPUVirtualAddress() + head;
+
+			head += alignedSize;
+			totalAllocated += alignedSize;
+			allocatedInFrame[app->getD3D12()->getFrameIndex()] += alignedSize;
+		}
+		else if (alignedSize <= tail)
+		{
+			const size_t unusedBytes = BUFFER_SIZE - head;
+
+			head = 0;
+			temp.cpuPointer = mappedData + head;
+			temp.gpuAddress = buffer->GetGPUVirtualAddress() + head;
+
+			head += alignedSize;
+			totalAllocated += alignedSize + unusedBytes;
+			allocatedInFrame[app->getD3D12()->getFrameIndex()] += alignedSize + unusedBytes;
+			
+		}
+		else
+		{
+			LOG("Ring buffer full: cannot allocate %zu bytes", size);
+			return Allocation();
+		}
+
+		
+	}
+	else if (alignedSize <= tail - head)
 	{
 		temp.cpuPointer = mappedData + head;
 		temp.gpuAddress = buffer->GetGPUVirtualAddress() + head;
@@ -40,7 +78,12 @@ ModuleRingBuffer::Allocation ModuleRingBuffer::allocateBuffer(size_t size)
 		head += alignedSize;
 		totalAllocated += alignedSize;
 		allocatedInFrame[app->getD3D12()->getFrameIndex()] += alignedSize;
-
 	}
+	else
+	{
+		LOG("Ring buffer full: cannot allocate %zu bytes", size);
+		return Allocation();
+	}
+
 		return temp;
 }

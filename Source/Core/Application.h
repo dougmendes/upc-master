@@ -9,6 +9,7 @@
 class Module;
 class D3D12Module;
 class ModuleResources;
+class ModuleRingBuffer;
 class ModuleShaderDescriptors;
 class ModuleSampler;
 class ModuleScene;
@@ -31,6 +32,7 @@ public:
 	ModuleSampler* getSampler() const { return sampler; }
 	ModuleShaderDescriptors* getShaderDescriptors() const { return shaderDescriptors; }
 	ModuleResources* getResources() const { return resources; }
+	ModuleRingBuffer* getRingBuffer() const { return ringBuffer; }
 	ModuleScene* getScene() const { return scene; }
 	ModuleCamera* getCamera() const { return camera; }
 	bool isPaused() const { return paused; }
@@ -50,6 +52,7 @@ private:
 	std::vector<Module*> modules;
 	D3D12Module* d3d12 = nullptr;
 	ModuleResources* resources = nullptr;
+	ModuleRingBuffer* ringBuffer = nullptr;
 	ModuleShaderDescriptors* shaderDescriptors = nullptr;
 	ModuleSampler* sampler = nullptr;
 	ModuleScene* scene = nullptr;
