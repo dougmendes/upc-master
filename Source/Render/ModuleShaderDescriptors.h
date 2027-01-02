@@ -10,6 +10,7 @@ public:
 
 	UINT allocateDescriptor();
 	UINT createSRV(ID3D12Resource* resource);
+	UINT createNullTexture2DSRV();
 	void reset() { nextFreeSlot = 0; }
 
 	D3D12_CPU_DESCRIPTOR_HANDLE getCPUHandle(UINT index) const;

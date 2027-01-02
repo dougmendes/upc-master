@@ -29,6 +29,9 @@
     <ClCompile Include="Scene\TinyGltf.cpp" />
     <ClCompile Include="Scene\GltfUtils.cpp" />
     <ClCompile Include="Render\ModuleRingBuffer.cpp" />
+    <ClCompile Include="Scene\Mesh.cpp" />
+    <ClCompile Include="Scene\Material.cpp" />
+    <ClCompile Include="Scene\Model.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-docking\backends\imgui_impl_dx12.h" />
@@ -66,6 +69,9 @@
     <ClInclude Include="Scene\TinyGltf.h" />
     <ClInclude Include="Scene\GltfUtils.h" />
     <ClInclude Include="Render\ModuleRingBuffer.h" />
+    <ClInclude Include="Scene\Mesh.h" />
+    <ClInclude Include="Scene\Material.h" />
+    <ClInclude Include="Scene\Model.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />
