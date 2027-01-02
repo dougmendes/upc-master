@@ -24,6 +24,7 @@ public:
 	}
 	UINT getWindowWidth() const { return windowWidth; }
 	UINT getWindowHeight() const { return windowHeight; }
+	UINT getFrameIndex() const { return frameIndex; }
 
 private:
 	bool createFactory();

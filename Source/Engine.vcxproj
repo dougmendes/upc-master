@@ -179,6 +179,7 @@
     <ClInclude Include="3rdParty\imgui-docking\imgui_internal.h" />
     <ClInclude Include="3rdParty\ImGuizmo\ImGuizmo.h" />
     <ClInclude Include="Core\Application.h" />
+    <ClInclude Include="Render\ModuleRingBuffer.h" />
     <ClInclude Include="Render\D3D12Module.h" />
     <ClInclude Include="Render\DebugDrawPass.h" />
     <ClInclude Include="3rdParty\debug-draw\debug_draw.hpp" />
@@ -273,6 +274,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Core\Application.cpp" />
+    <ClCompile Include="Render\ModuleRingBuffer.cpp" />
     <ClCompile Include="Render\D3D12Module.cpp" />
     <ClCompile Include="Render\DebugDrawPass.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>

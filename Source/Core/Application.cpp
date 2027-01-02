@@ -8,6 +8,9 @@
 #include "Render/ModuleSampler.h"
 #include "Editor/ModuleEditor.h"
 #include "Scene/ModuleCamera.h"
+#include "Render/ModuleRingBuffer.h"
+
+
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
@@ -18,6 +21,8 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
 	modules.push_back(resources);
 	shaderDescriptors = new ModuleShaderDescriptors();
 	modules.push_back(shaderDescriptors);
+	ringBuffer = new ModuleRingBuffer();
+	modules.push_back(ringBuffer);
 	sampler = new ModuleSampler();
 	modules.push_back(sampler);
 	camera = new ModuleCamera();
